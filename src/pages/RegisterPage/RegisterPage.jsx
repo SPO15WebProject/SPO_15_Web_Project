@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import axios from 'axios'
 import './RegisterPage.css'
 
@@ -75,6 +76,10 @@ return (
         </p>
       )}
 
+      {/* kirjautumislinkki */}
+      <p className="message">
+          <Link to="/login">Kirjaudu Sisään</Link>
+      </p>
     </div>
   </div>
  )
