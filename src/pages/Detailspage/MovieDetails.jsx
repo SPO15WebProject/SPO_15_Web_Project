@@ -20,6 +20,9 @@ function MovieDetails() {
   const [editedText, setEditedText] = useState("");
   const [editedStars, setEditedStars] = useState(0);
 
+  const [lists, setLists] = useState([]);
+  const [selectedList, setSelectedList] = useState("");
+
   // Hook hakee elokuvan ja katsoo lataus- ja virhetilan
   const { movies: movie, loading, error } = useMovies(`/movies/${id}`);
 
@@ -39,6 +42,43 @@ function MovieDetails() {
     ? `https://image.tmdb.org/t/p/w500${displayedMovie.poster_path}`
     : null;
 
+
+    //Elokuvan lisääminen käyttäjän valitsemaan listaan.
+  const handleAddToList = async () => {
+    if (!selectedList) {
+      alert("Valitse lista ensin.");
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        "/api/db/AddMovieToList",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            //Lähetetään listan id ja TMDB-elokuvan id backendille.
+            listId: Number(selectedList),
+            movieId: displayedMovie.id,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Lisäys epäonnistui");
+      }
+
+      alert("Elokuva lisätty listalle!");
+    } catch (error) {
+      console.error(error);
+      alert(error.message);
+    }
+  };
 
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
@@ -180,6 +220,30 @@ function MovieDetails() {
     }
   }, [displayedMovie]);
 
+  //Haetaan kirjautuneen käyttäjän omat listat.
+  useEffect(() => {
+    const fetchLists = async () => {
+      try {
+        const response = await fetch(
+          `/api/db/GetListsByUser/${user.userid}`,
+          {
+            credentials: "include",
+          }
+        );
+
+        const data = await response.json();
+
+        setLists(data);
+      } catch (error) {
+        console.error("Listojen haku epäonnistui:", error);
+      }
+    };
+
+    if (user) {
+      fetchLists();
+    }
+  }, [user]);
+
   return (
     <section className="movie-details">
       <Link to="/">Takaisin etusivulle</Link>
@@ -227,6 +291,8 @@ function MovieDetails() {
               {displayedMovie?.overview || "Kuvausta ei saatavilla"}
             </p>
 
+
+
             {fetchedMovie && (
               <>
                 {/* Genret erotettu pilkuilla. */}
@@ -258,6 +324,35 @@ function MovieDetails() {
           </div>
 
         </div>
+      )}
+
+
+      {user && (
+        <div className="add-to-list-container">
+          <select
+            value={selectedList}
+            onChange={(e) => setSelectedList(e.target.value)}
+          >
+            <option value="">Valitse lista</option>
+
+            {lists.map((list) => (
+              <option
+                key={list.listid}
+                value={list.listid}
+              >
+                {list.listname}
+              </option>
+            ))}
+          </select>
+
+          <button
+            className="add-to-list-btn"
+            onClick={handleAddToList}
+          >
+            Lisää listalle
+          </button>
+        </div>
+
       )}
 
       {displayedMovie && (

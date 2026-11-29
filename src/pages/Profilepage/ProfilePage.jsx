@@ -53,6 +53,13 @@ function ProfilePage() {
                                 >
                                     Omat ryhmät
                                 </button>
+
+                                <button
+                                    className="profile-action-btn"
+                                    onClick={() => navigate("/mylists")}
+                                >
+                                    Omat listat
+                                </button>
                             </div>
                         </section>
                     </>
