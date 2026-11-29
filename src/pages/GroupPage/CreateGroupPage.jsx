@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 
 export default function CreateGroupPage() {
@@ -8,20 +9,26 @@ export default function CreateGroupPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const navigate = useNavigate()
+  const [createdGroupId, setCreatedGroupId] = useState(null)
 
   async function handleSubmit(event) {
     event.preventDefault()
     setIsSubmitting(true)
     setMessage('')
     setError('')
+    setCreatedGroupId(null)
 
     try {
       // Palvelin tunnistaa ryhmän perustajan kirjautumisevästeestä.
-      await axios.post('/api/db/CreateGroup', {
+      const response = await axios.post('/api/db/CreateGroup', {
         groupName,
         groupDescription,
         inviteOnly
       })
+
+      // palauttaa luodun ryhmän tunnuksen
+      setCreatedGroupId(response.data.groupid)
 
       setMessage('Ryhmä luotiin.')
       setGroupName('')
@@ -74,6 +81,15 @@ export default function CreateGroupPage() {
 
         {message && <p className="message" role="status">{message}</p>}
         {error && <p className="message" role="alert">{error}</p>}
+
+        {/* näytetään painike ryhmän luonnin jälkeen */}
+        {createdGroupId !== null && (
+          <button
+            type="button"
+            onClick={() => navigate('/groups/' + createdGroupId)}
+            >Avaa ryhmä
+          </button>
+        )}
       </section>
     </div>
   )
