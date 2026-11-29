@@ -15,6 +15,8 @@ import RegisterPage from './pages/RegisterPage/RegisterPage'
 import AccountPage from './pages/Accountpage/AccountPage'
 import ProfilePage from './pages/Profilepage/ProfilePage'
 import MyReviewsPage from './pages/MyReviewspage/MyReviewsPage'
+import MyListsPage from './pages/MyListspage/MyListsPage'
+import ListDetailsPage from './pages/ListDetailspage/ListDetailsPage'
 import CreateGroupPage from './pages/GroupPage/CreateGroupPage'
 import GroupPage from './pages/GroupPage/GroupPage'
 import MyGroupsPage from './pages/GroupPage/MyGroupPage'
@@ -42,6 +44,8 @@ function App() {
               <Route path="/account" element={<AccountPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/profile/reviews" element={<MyReviewsPage />} />
+              <Route path="/mylists" element={<MyListsPage />} />
+              <Route path="/lists/:id" element={<ListDetailsPage />} />
               <Route path="/groups/new" element={<CreateGroupPage />} />
               <Route path="/groups/:groupId" element={<GroupPage />} />
               <Route path="/profile/groups" element={<MyGroupsPage />} />

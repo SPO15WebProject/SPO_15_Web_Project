@@ -189,6 +189,35 @@
   display: block;
 }
 
+.add-to-list-container {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0 2rem 0;
+}
+
+.add-to-list-container select {
+  background-color: #1f1f1f;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 10px;
+  padding: 0.7rem;
+}
+
+.add-to-list-btn {
+  background-color: #1f1d1d;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 0.7rem 1.2rem;
+  cursor: pointer;
+}
+
+.add-to-list-btn:hover {
+  background-color: #3a3a3a;
+}
+
 /*Tumma infokortti, genret ja näyttelijät. */
 .movie-info-panel {
   background: #202124;
@@ -198,27 +227,32 @@
   margin-top: 1.5rem;
   color: #f0f0f0;
 }
+
 /* Infokortin sisällä käytetään tiiviimpää asettelua. */
 .movie-info-panel .movie-header {
   margin: 0;
   gap: 2rem;
 }
+
 /* Sallitaan perustietojen kutistuminen kapeassa tilassa. */
 .movie-info-panel .movie-meta {
   min-width: 0;
 }
+
 /* Genreotsikko ja linkit omille riveilleen. */
 .movie-detail-genres {
   display: grid;
   gap: .5rem;
   margin: 1rem 0;
 }
+
 /* Hakulinkit vierekkäin; tarvittaessa seuraavalle riville. */
 .movie-detail-links {
   display: flex;
   flex-wrap: wrap;
   gap: .5rem;
 }
+
 /* Genrejen ja näyttelijöiden yhteinen linkkityyli. */
 .movie-info-panel .movie-detail-search-link {
   display: inline-flex;
@@ -232,20 +266,24 @@
   overflow-wrap: anywhere;
   transition: background-color .2s, border-color .2s;
 }
+
 /* Näyttelijäalue erotetaan perustiedoista viivalla. */
 .movie-detail-actors {
   border-top: 1px solid #555;
   margin-top: 1.5rem;
   padding-top: 1.25rem;
 }
+
 /* Poistetaan näyttelijäotsikon ylimääräinen yläväli. */
 .movie-detail-actors h2 {
   margin-top: 0;
 }
+
 /* Näyttelijälinkit ovat genrelinkkejä vähemmän pyöristettyjä. */
 .movie-detail-actors .movie-detail-search-link {
   border-radius: 8px;
 }
+
 /* Näytä kaikki / Näytä vähemmän -painike koko alueen levyisenä. */
 .movie-detail-actors-toggle {
   width: 100%;
@@ -257,6 +295,7 @@
   color: #f0f0f0;
   cursor: pointer;
 }
+
 /* Linkkien ja laajennuspainikkeen hover-tila. */
 .movie-info-panel .movie-detail-search-link:hover,
 .movie-detail-actors-toggle:hover {
@@ -264,20 +303,23 @@
   border-color: #aaa;
   color: #fff;
 }
+
 /* Näppäimistöllä valitun linkin tai painikkeen näkyvä reunus. */
 .movie-info-panel .movie-detail-search-link:focus-visible,
 .movie-detail-actors-toggle:focus-visible {
   outline: 2px solid white;
   outline-offset: 3px;
 }
+
 /*Infokortin mobiilikohtaiset lisätyylit. */
 @media (max-width: 768px) {
   .movie-info-panel .movie-details-poster {
-  max-width: 100%;
-}
+    max-width: 100%;
+  }
+
   .movie-info-panel .movie-meta {
-  width: 100%;
-}
+    width: 100%;
+  }
 }
 
 /*Takaisin-painike. */
@@ -295,13 +337,4 @@
   transition: background-color 0.2s ease;
 }
 
-/* Värimuutos hiiren ollessa painikkeen päällä. */
-.movie-back-button:hover {
-  background-color: #444;
-}
-
-/* Näppäimistöllä valitun painikkeen korostus. */
-.movie-back-button:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
-}
+/*
