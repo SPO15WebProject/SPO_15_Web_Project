@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import "./MyListsPage.css";
@@ -16,18 +15,24 @@ const MyListsPage = () => {
     //Haetaan kirjautuneen käyttäjän omat listat tietokannasta.
     const fetchLists = async () => {
         try {
-            const response = await axios.get(
+            setError("");
+            const response = await fetch(
                 `/api/db/GetListsByUser/${user.userid}`,
-                { withCredentials: true }
+                {
+                    credentials: "include",
+                }
             );
 
-            console.log(JSON.stringify(response.data, null, 2));
+            if (!response.ok) {
+                throw new Error("Listojen haku epäonnistui");
+            }
 
-
-            setLists(response.data);
+            const data = await response.json();
+            console.log(JSON.stringify(data, null, 2));
+            setLists(data);
         } catch (err) {
             console.error("Listojen haku epäonnistui:", err);
-            setError("Listojen haku epäonnistui");
+            setError(err.message || "Listojen haku epäonnistui");
         }
     };
 
@@ -43,25 +48,30 @@ const MyListsPage = () => {
         if (!listName.trim()) return;
 
         try {
-            await axios.post(
-                "/api/db/CreateList",
-                {
+            setError("");
+            const response = await fetch("/api/db/CreateList", {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
                     listName,
                     listDescription,
-                },
-                {
-                    withCredentials: true,
-                }
-            );
+                }),
+            });
 
-
+            if (!response.ok) {
+                throw new Error("Listan luonti epäonnistui");
+            }
 
             setListName("");
             setListDescription("");
 
             fetchLists();
         } catch (err) {
-            console.error("Listan luonti epäonnistui:");
+            console.error("Listan luonti epäonnistui:", err);
+            setError(err.message || "Listan luonti epäonnistui");
         }
     };
 
@@ -74,23 +84,25 @@ const MyListsPage = () => {
         if (!confirmed) return;
 
         try {
-            await axios.delete(
+            setError("");
+            const response = await fetch(
                 `/api/db/DeleteList/${listId}`,
                 {
-                    withCredentials: true,
+                    method: "DELETE",
+                    credentials: "include",
                 }
             );
 
+            if (!response.ok) {
+                throw new Error("Listan poistaminen epäonnistui");
+            }
+
             setLists((prevLists) =>
-                prevLists.filter(
-                    (list) => list.listid !== listId
-                )
+                prevLists.filter((list) => list.listid !== listId)
             );
-        } catch (error) {
-            console.error(
-                "Listan poistaminen epäonnistui:",
-                error
-            );
+        } catch (err) {
+            console.error("Listan poistaminen epäonnistui:", err);
+            setError(err.message || "Listan poistaminen epäonnistui");
         }
     };
 
@@ -147,14 +159,14 @@ const MyListsPage = () => {
                             }}
                         >
                             <button
-                              className="delete-list-btn"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleDelete(list.listid);
-                              }}
-                              >
+                                className="delete-list-btn"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDelete(list.listid);
+                                }}
+                            >
                                 Poista
-                              </button>
+                            </button>
 
                             <h3>{list.listname}</h3>
 

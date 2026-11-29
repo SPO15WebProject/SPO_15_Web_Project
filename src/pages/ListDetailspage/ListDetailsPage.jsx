@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import axios from "axios";
 import "./ListDetailsPage.css";
 
 const ListDetailsPage = () => {
@@ -9,21 +8,30 @@ const ListDetailsPage = () => {
 
     const [list, setList] = useState(null);
     const [movieDetails, setMovieDetails] = useState([]);
+    const [error, setError] = useState("");
 
 
     //Haetaan url:ssa olevan listan tiedot tietokannasta.
     useEffect(() => {
         const fetchList = async () => {
             try {
-                const response = await axios.get(
+                setError("");
+                const response = await fetch(
                     `/api/db/GetListById/${id}`,
-                    { withCredentials: true }
+                    {
+                        credentials: "include",
+                    }
                 );
 
+                if (!response.ok) {
+                    throw new Error("Listan haku epäonnistui");
+                }
 
-                setList(response.data);
+                const data = await response.json();
+                setList(data);
             } catch (error) {
                 console.error("Listan haku epäonnistui", error);
+                setError(error.message || "Listan haku epäonnistui");
             }
         };
 
@@ -39,24 +47,25 @@ const ListDetailsPage = () => {
         if (!confirmed) return;
 
         try {
-            await axios.delete(
+            setError("");
+            const response = await fetch(
                 `/api/db/RemoveMovieFromList/${list.listid}/${movieId}`,
                 {
-                    withCredentials: true,
+                    method: "DELETE",
+                    credentials: "include",
                 }
             );
 
-            setMovieDetails((prev) =>
-                prev.filter(
-                    (movie) => movie.id !== movieId
-                )
-            );
+            if (!response.ok) {
+                throw new Error("Elokuvan poistaminen epäonnistui");
+            }
 
-        } catch (error) {
-            console.error(
-                "Elokuvan poistaminen epäonnistui:",
-                error
+            setMovieDetails((prev) =>
+                prev.filter((movie) => movie.id !== movieId)
             );
+        } catch (error) {
+            console.error("Elokuvan poistaminen epäonnistui:", error);
+            setError(error.message || "Elokuvan poistaminen epäonnistui");
         }
     };
 
@@ -66,26 +75,34 @@ const ListDetailsPage = () => {
             if (!list?.movies.length) return;
 
             try {
-                //Haetaan kaikkien listalla olevien elokuvien tiedot samanaikaisesti.
+                setError("");
+                // Haetaan kaikkien listalla olevien elokuvien tiedot samanaikaisesti.
                 const responses = await Promise.all(
-                    list.movies.map((movieId) =>
-                        axios.get(`/movies/${movieId}`)
-                    )
+                    list.movies.map((movieId) => fetch(`/movies/${movieId}`))
                 );
 
-                setMovieDetails(
-                    responses.map((response) => response.data)
+                for (const response of responses) {
+                    if (!response.ok) {
+                        throw new Error("Elokuvien haku epäonnistui");
+                    }
+                }
+
+                const moviesData = await Promise.all(
+                    responses.map((response) => response.json())
                 );
+
+                setMovieDetails(moviesData);
             } catch (error) {
                 console.error("Elokuvien haku epäonnistui: ", error);
+                setError(error.message || "Elokuvien haku epäonnistui");
             }
         };
 
-        fetchMovieDetails();
-    }, [list]);
+            fetchMovieDetails();
+        }, [list]);
 
     if (!list) {
-        return <div>Ladataan..</div>;
+        return <div>{error || "Ladataan.."}</div>;
     }
 
 
@@ -95,6 +112,8 @@ const ListDetailsPage = () => {
             <h2>{list.listname}</h2>
 
             <p>{list.listdescription}</p>
+
+            {error && <p>{error}</p>}
 
             {/*Näytetään listan elokuvat julisteella, nimellä ja julkaisuvuodella.*/}
 
