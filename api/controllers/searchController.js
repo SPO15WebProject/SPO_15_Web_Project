@@ -1,15 +1,18 @@
-import { tmdb } from '../services/tmdbConnection.js'
+import { getMovieFilters } from '../services/movieFilters.js'
 import {
-  getMovieFilters,
-  filterMoviesByRating,
-  sortMovies
-} from '../services/movieFilters.js'
+  searchByName,
+  searchByActor,
+  searchByGenre,
+  searchByOrigin,
+  fetchGenres,
+  fetchCountries,
+  fetchLanguages
+} from '../services/movieSearchService.js'
 
-// Nimihaun suodatuksen enimmäissivumäärä TMDB:ssä.
-const MAX_SEARCH_PAGES = 10
-
-// Frontendille palautettavien elokuvien määrä sivulla.
-const PAGE_SIZE = 20
+// Tarkistetaan sivunumeron kelvollisuus.
+function isValidPage(page) {
+  return Number.isInteger(page) && page >= 1 && page <= 500
+}
 
 /* Haetaan elokuvia nimen perusteella, sivu kerrallaan. */
 export const searchMovies = async (req, res) => {
@@ -23,7 +26,7 @@ export const searchMovies = async (req, res) => {
       })
     }
 
-    if (!Number.isInteger(page) || page < 1 || page > 500) {
+    if (!isValidPage(page)) {
       return res.status(400).json({
         message: 'Virheellinen sivunumero'
       })
@@ -39,88 +42,10 @@ export const searchMovies = async (req, res) => {
       })
     }
 
-    const params = {
-      query,
-      language: 'fi-FI',
-      page
-    }
+    // Haetaan elokuvat palvelutiedoston avulla.
+    const results = await searchByName(query, page, filters)
 
-    if (filters.primary_release_year) {
-      params.primary_release_year = filters.primary_release_year
-    }
-
-    const hasRatingFilter =
-      filters['vote_average.gte'] !== undefined
-
-    const hasSorting = Boolean(filters.sort_by)
-
-    if (!hasRatingFilter && !hasSorting) {
-      const { data } = await tmdb().get('/search/movie', {
-        params
-      })
-
-      return res.json({
-        results: data.results,
-        page: data.page,
-        total_pages: data.total_pages
-      })
-    }
-
-    const { data: firstPage } = await tmdb().get('/search/movie', {
-      params: {
-        ...params,
-        page: 1
-      }
-    })
-
-    const pagesToFetch = Math.min(
-      firstPage.total_pages,
-      MAX_SEARCH_PAGES
-    )
-
-    const movies = [...firstPage.results]
-
-    for (let currentPage = 2; currentPage <= pagesToFetch; currentPage++) {
-      const { data } = await tmdb().get('/search/movie', {
-        params: {
-          ...params,
-          page: currentPage
-        }
-      })
-
-      movies.push(...data.results)
-    }
-
-    const uniqueMovies = [
-      ...new Map(
-        movies.map(movie => [movie.id, movie])
-      ).values()
-    ]
-
-    const filteredMovies = filterMoviesByRating(
-      uniqueMovies,
-      filters
-    )
-
-    const sortedMovies = sortMovies(
-      filteredMovies,
-      filters
-    )
-
-    const totalPages = Math.ceil(
-      sortedMovies.length / PAGE_SIZE
-    )
-
-    const startIndex = (page - 1) * PAGE_SIZE
-    const endIndex = startIndex + PAGE_SIZE
-
-    res.json({
-      results: sortedMovies.slice(startIndex, endIndex),
-      page,
-      total_pages: totalPages,
-      total_results: sortedMovies.length,
-      truncated: firstPage.total_pages > MAX_SEARCH_PAGES
-    })
+    res.json(results)
 
   } catch (err) {
     res.status(err.response?.status || 500).json({
@@ -130,7 +55,7 @@ export const searchMovies = async (req, res) => {
 }
 
 
-/* Haetaan elokuvia näyttelijän nimen perusteella, sivu kerrallaan. */
+/* Haetaan elokuvia näyttelijän nimen perusteella. */
 export const searchMoviesByActor = async (req, res) => {
   try {
     const query = req.query.query?.trim()
@@ -142,7 +67,7 @@ export const searchMoviesByActor = async (req, res) => {
       })
     }
 
-    if (!Number.isInteger(page) || page < 1 || page > 500) {
+    if (!isValidPage(page)) {
       return res.status(400).json({
         message: 'Virheellinen sivunumero'
       })
@@ -158,41 +83,10 @@ export const searchMoviesByActor = async (req, res) => {
       })
     }
 
-    const { data: peopleData } = await tmdb().get('/search/person', {
-      params: {
-        query,
-        language: 'fi-FI',
-        page: 1
-      }
-    })
+    // Haetaan näyttelijän elokuvat.
+    const results = await searchByActor(query, page, filters)
 
-    const actor = peopleData.results.find(
-      person => person.known_for_department === 'Acting'
-    )
-
-    if (!actor) {
-      return res.json({
-        results: [],
-        page: 1,
-        total_pages: 0
-      })
-    }
-
-    const { data: movieData } = await tmdb().get('/discover/movie', {
-      params: {
-        with_cast: actor.id,
-        language: 'fi-FI',
-        sort_by: 'popularity.desc',
-        page,
-        ...filters
-      }
-    })
-
-    res.json({
-      results: movieData.results,
-      page: movieData.page,
-      total_pages: movieData.total_pages
-    })
+    res.json(results)
 
   } catch (err) {
     res.status(err.response?.status || 500).json({
@@ -221,7 +115,7 @@ export const searchMoviesByGenre = async (req, res) => {
       })
     }
 
-    if (!Number.isInteger(page) || page < 1 || page > 500) {
+    if (!isValidPage(page)) {
       return res.status(400).json({
         message: 'Virheellinen sivunumero'
       })
@@ -237,26 +131,18 @@ export const searchMoviesByGenre = async (req, res) => {
       })
     }
 
-    // Yksi genre lähetetään numerona vanhan toiminnan säilyttämiseksi.
-    // Useat genret lähetetään pilkuilla erotettuna merkkijonona.
+    // Yksi genre lähetetään numerona ja useat merkkijonona.
     const selectedGenres =
       genreIds.length === 1 ? Number(genreIds[0]) : genre
 
-    const { data } = await tmdb().get('/discover/movie', {
-      params: {
-        with_genres: selectedGenres,
-        language: 'fi-FI',
-        sort_by: 'popularity.desc',
-        page,
-        ...filters
-      }
-    })
+    // Haetaan valittujen genrejen elokuvat.
+    const results = await searchByGenre(
+      selectedGenres,
+      page,
+      filters
+    )
 
-    res.json({
-      results: data.results,
-      page: data.page,
-      total_pages: data.total_pages
-    })
+    res.json(results)
 
   } catch (err) {
     res.status(err.response?.status || 500).json({
@@ -269,17 +155,88 @@ export const searchMoviesByGenre = async (req, res) => {
 /* Haetaan elokuvien genret TMDB:stä. */
 export const getGenres = async (req, res) => {
   try {
-    const { data } = await tmdb().get('/genre/movie/list', {
-      params: {
-        language: 'fi'
-      }
-    })
+    const genres = await fetchGenres()
 
-    res.json(data.genres)
+    res.json(genres)
 
   } catch (err) {
     res.status(err.response?.status || 500).json({
       message: 'Genrejen hakeminen epäonnistui'
+    })
+  }
+}
+
+
+/* Haetaan elokuvia alkuperämaan tai alkuperäisen kielen perusteella. */
+export const searchMoviesByOrigin = async (req, res) => {
+  const page = Number(req.query.page || 1)
+
+  // Tarkistetaan sivunumeron kelvollisuus.
+  if (!isValidPage(page)) {
+    return res.status(400).json({
+      message: 'Virheellinen sivunumero'
+    })
+  }
+
+  let filters
+
+  try {
+    // Muodostetaan kaikki käyttäjän valitsemat suodattimet.
+    filters = getMovieFilters(req.query)
+
+    // Vähintään maa tai kieli pitää olla valittuna.
+    if (
+      !filters.with_origin_country &&
+      !filters.with_original_language
+    ) {
+      throw new Error('Valitse maa tai kieli')
+    }
+
+  } catch (err) {
+    return res.status(400).json({
+      message: err.message
+    })
+  }
+
+  try {
+    // Haetaan elokuvat maan tai kielen perusteella.
+    const results = await searchByOrigin(page, filters)
+
+    res.json(results)
+
+  } catch (err) {
+    res.status(err.response?.status || 500).json({
+      message: 'Maa- tai kielihaku epäonnistui'
+    })
+  }
+}
+
+
+/* Haetaan maiden valintalista TMDB:stä. */
+export const getCountries = async (req, res) => {
+  try {
+    const countries = await fetchCountries()
+
+    res.json(countries)
+
+  } catch (err) {
+    res.status(err.response?.status || 500).json({
+      message: 'Maiden lataus epäonnistui'
+    })
+  }
+}
+
+
+/* Haetaan kielten valintalista TMDB:stä. */
+export const getLanguages = async (req, res) => {
+  try {
+    const languages = await fetchLanguages()
+
+    res.json(languages)
+
+  } catch (err) {
+    res.status(err.response?.status || 500).json({
+      message: 'Kielten lataus epäonnistui'
     })
   }
 }

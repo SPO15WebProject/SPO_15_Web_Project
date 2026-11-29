@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import './App.css'
 
 import Navbar from './components/Navbar/Navbar'
@@ -22,6 +22,8 @@ import GroupPage from './pages/GroupPage/GroupPage'
 import MyGroupsPage from './pages/GroupPage/MyGroupPage'
 
 function App() {
+  const { key: historyKey } = useLocation()
+
   return (
     <>
       <Navbar />
@@ -32,9 +34,9 @@ function App() {
         <div className="app-content">
           <main className="main-content">
             <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/popular" element={<PopularPage />} />
-              <Route path="/trending" element={<TrendingPage />} />
+              <Route path="/" element={<HomePage key={historyKey} />} />
+              <Route path="/popular" element={<PopularPage key={historyKey} />} />
+              <Route path="/trending" element={<TrendingPage key={historyKey} />} />
               <Route path="/search" element={<SearchPage />} />
               <Route path="/movies/:id" element={<MovieDetails />} />
               <Route path="/login" element={<LoginPage />} />
