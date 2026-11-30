@@ -32,7 +32,8 @@ import {
     getReviewsByMovie,
     getReviewsByUser,
     deleteReview,
-    updateReview
+    updateReview,
+    getReviewsByGroup
 } from "../controllers/reviewController.js";
 import {
     createList,
@@ -81,6 +82,7 @@ router.get('/GetReviewsByMovie/:movieId', getReviewsByMovie)
 router.get('/GetReviewsByUser/:userId', getReviewsByUser)
 router.delete('/DeleteReview/:reviewId', authMiddleware, deleteReview)
 router.put('/UpdateReview/:reviewId', authMiddleware, updateReview)
+router.get('/GetReviewsByGroup/:groupId', authMiddleware, getReviewsByGroup);
 
 router.post('/CreateList', authMiddleware, createList)
 router.get('/GetAllLists', getAllLists)

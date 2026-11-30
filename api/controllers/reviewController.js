@@ -6,8 +6,11 @@ import {
     findReviewsByUser,
     getMovieRatingSummary,
     updateReviewById,
-    deleteReviewById
+    deleteReviewById,
+    findReviewsByGroup
 } from "../models/reviewModel.js";
+
+import { findMember } from "../models/groupModel.js";
 
 const toId = (value) => {
     const n = Number(value);
@@ -174,6 +177,26 @@ export const deleteReview = async (req, res) => {
         res.status(200).json({ success: true, message: 'Review deleted' });
     } catch (error) {
         console.error('Error deleting review:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+// GET /GetReviewsByGroup/:groupId (auth)
+export const getReviewsByGroup = async (req, res) => {
+    const groupId = toId(req.params.groupId);
+    if (!groupId) {
+        return res.status(400).json({ error: 'Invalid group id' });
+    }
+
+    try {
+        const membership = await findMember(groupId, req.user.userid);
+        if (!membership) {
+            return res.status(403).json({ error: 'Only group members can view group reviews' });
+        }
+
+        const reviews = await findReviewsByGroup(groupId);
+        res.status(200).json(reviews);
+    } catch (error) {
+        console.error('Error fetching group reviews:', error);
         res.status(500).json({ error: 'Internal server error' });
     }
 };

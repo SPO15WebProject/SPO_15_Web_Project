@@ -71,3 +71,16 @@ export const deleteReviewById = async (id) => {
     );
     return result.rows[0] ?? null;
 };
+
+export const findReviewsByGroup = async (groupId) => {
+    const result = await pool.query(
+        `SELECT r.id, r.userId, u.nickname, r.movieId, r.stars, r.text, r.createdAt
+         FROM Reviews r
+         JOIN Group_members gm ON gm.userId = r.userId
+         JOIN Users u ON u.userId = r.userId
+         WHERE gm.groupId = $1
+         ORDER BY r.createdAt DESC`,
+        [groupId]
+    );
+    return result.rows;
+};
