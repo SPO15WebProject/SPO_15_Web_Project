@@ -1,8 +1,10 @@
 import { NavLink } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 import Icon from '../Icon/Icon'
 import './Sidebar.css'
 
 function Sidebar() {
+  const { user } = useAuth()
   return (
     <aside className="sidebar">
       <nav className="sidebar-navigation" aria-label="Sivupalkin navigointi">
@@ -19,6 +21,12 @@ function Sidebar() {
         </NavLink>
 
         <div className="sidebar-divider" />
+
+        {user && (
+          <NavLink to="/groups" end className="sidebar-link" title="Selaa ryhmiä" aria-label="Selaa ryhmiä">
+            <Icon name="search" />
+          </NavLink>
+        )}
 
         <NavLink to="/groups/new" className="sidebar-link" title="Luo ryhmä" aria-label="Luo ryhmä">
           <Icon name="group" />
