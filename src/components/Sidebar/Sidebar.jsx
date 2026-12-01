@@ -31,8 +31,8 @@ function Sidebar() {
           <Icon name="user" />
         </NavLink>
 
-        <NavLink to="/account" className="sidebar-link" title="Oma tili" aria-label="Oma tili">
-          <Icon name="user" />
+        <NavLink to="/account" className="sidebar-link" title="Tiliasetukset" aria-label="Tiliasetukset">
+          <Icon name="settings" />
         </NavLink>
       </nav>
     </aside>
