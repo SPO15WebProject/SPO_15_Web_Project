@@ -20,6 +20,7 @@ import ListDetailsPage from './pages/ListDetailspage/ListDetailsPage'
 import CreateGroupPage from './pages/GroupPage/CreateGroupPage'
 import GroupPage from './pages/GroupPage/GroupPage'
 import MyGroupsPage from './pages/GroupPage/MyGroupPage'
+import BrowseGroupsPage from './pages/BrowseGroupsPage/BrowseGroupsPage'
 
 function App() {
   const { key: historyKey } = useLocation()
@@ -49,6 +50,7 @@ function App() {
               <Route path="/groups/new" element={<CreateGroupPage />} />
               <Route path="/groups/:groupId" element={<GroupPage />} />
               <Route path="/profile/groups" element={<MyGroupsPage />} />
+              <Route path="/groups" element={<BrowseGroupsPage />} />
               <Route path="*" element={<p>Sivua ei löytynyt.</p>} />
             </Routes>
           </main>

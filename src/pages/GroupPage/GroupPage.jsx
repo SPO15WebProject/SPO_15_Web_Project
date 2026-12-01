@@ -39,7 +39,8 @@ function GroupPage() {
     return (
         <section className="group-page">
             <nav className="group-navigation" aria-label="Ryhmäsivun navigointi">
-                <Link to="/profile/groups" className="group-action">Takaisin ryhmiin</Link>
+                <Link to="/profile/groups" className="group-action">Omat ryhmät</Link>
+                <Link to="/groups" className="group-action">Takaisin ryhmäselaukseen</Link>
                 <Link to="/" className="group-action">Takaisin etusivulle</Link>
             </nav>
 
