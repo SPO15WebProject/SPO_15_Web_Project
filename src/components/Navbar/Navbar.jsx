@@ -27,8 +27,8 @@ function Navbar() {
         {!loading && (
           user ? (
             <>
-              <NavLink to="/account" className="navbar-user" aria-label="Oma tili">
-                <Icon name="user" />
+              <NavLink to="/account" className="navbar-user" aria-label="Tiliasetukset">
+                <Icon name="settings" />
                 <span>{user.nickname}</span>
               </NavLink>
 

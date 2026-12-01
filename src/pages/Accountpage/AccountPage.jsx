@@ -134,7 +134,7 @@ function AccountPage() {
     <div className="account-page">
       <div className="account-card">
 
-        <h2>Oma tili</h2>
+        <h2>Tiliasetukset</h2>
 
         <div className="user-info">
           <p>
