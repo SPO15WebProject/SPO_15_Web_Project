@@ -3,6 +3,7 @@ import {
     getAllUsers,
     createUser,
     getUserByEmail,
+    getUserById,
     loginUser,
     logoutUser,
     getMe,
@@ -54,6 +55,7 @@ import authMiddleware from "../middleware/authMiddleware.js";
 const router = Router()
 
 router.get('/GetAllUsers', getAllUsers)
+router.get('/GetUserById/:userId', getUserById)
 router.post('/CreateUser', createUser)
 router.post('/GetUserByEmail', getUserByEmail)
 router.post('/Login', loginUser)

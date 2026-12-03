@@ -73,6 +73,23 @@ export const getUserByEmail = async (req, res) => {
         res.status(500).json({ error: 'Internal server error' });
     }
 };
+// GET /GetUserById/:userId
+export const getUserById = async (req, res) => {
+    const { userId } = req.params;
+
+    try {
+        const user = await findUserById(userId);
+        if(!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+        const { passwordhash, ...safeUser } = user;
+        res.status(200).json(safeUser);
+    } catch (error) {
+        console.error('Error fetching user:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 // POST /LoginUser body: { email, password }
 export const loginUser = async (req, res) => {
     const { email, password } = req.body;

@@ -14,6 +14,7 @@ import LoginPage from './pages/Loginpage/LoginPage'
 import RegisterPage from './pages/RegisterPage/RegisterPage'
 import AccountPage from './pages/Accountpage/AccountPage'
 import ProfilePage from './pages/Profilepage/ProfilePage'
+import UserProfilePage from './pages/UserProfilePage/UserProfilePage'
 import MyReviewsPage from './pages/MyReviewspage/MyReviewsPage'
 import MyListsPage from './pages/MyListspage/MyListsPage'
 import ListDetailsPage from './pages/ListDetailspage/ListDetailsPage'
@@ -44,6 +45,7 @@ function App() {
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/account" element={<AccountPage />} />
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/users/:userId" element={<UserProfilePage />} />
               <Route path="/profile/reviews" element={<MyReviewsPage />} />
               <Route path="/mylists" element={<MyListsPage />} />
               <Route path="/lists/:id" element={<ListDetailsPage />} />
