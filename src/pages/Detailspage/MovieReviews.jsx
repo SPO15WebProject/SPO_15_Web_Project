@@ -260,7 +260,11 @@ function MovieReviews({ displayedMovie }) {
                   {/* Normaalitilassa näytetään arvosteluteksti ja kirjoittajan nimimerkki. */}
                   <p>{review.text}</p>
 
-                  <small>{review.nickname}</small>
+                  <small>
+                    <Link to={`/users/${review.userid}`}>
+                      {review.nickname}
+                      </Link>
+                    </small>
 
                   {/* Muokkaus- ja poistopainikkeet näytetään vain arvostelun omistajalle. */}
                   {user && review.userid === user.userid && (
