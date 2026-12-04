@@ -1,9 +1,11 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import GroupCard from './GroupCard'
 import useMovies from '../../hooks/Usemovies'
 import './GroupPage.css'
 
 function MyGroupsPage() {
+    const navigate = useNavigate()
+
     // haetaan ryhmät ja nimetään movies-arvo groups-muuttujaksi
     const { movies: groups, loading, error } = useMovies(
         '/api/db/GetMyGroups'
@@ -24,6 +26,14 @@ function MyGroupsPage() {
 
     return (
         <section className="group-page">
+            <button
+                type="button"
+                className="movie-back-button"
+                onClick={() => navigate(-1)}
+            >
+                ← Takaisin
+            </button>
+
             <header className="group-page-header">
                 <h1>Omat ryhmät</h1>
 

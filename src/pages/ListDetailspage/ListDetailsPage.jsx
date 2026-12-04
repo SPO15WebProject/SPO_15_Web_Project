@@ -109,6 +109,14 @@ const ListDetailsPage = () => {
 
     return (
         <div className="list-details-container">
+            <button
+                type="button"
+                className="movie-back-button"
+                onClick={() => navigate(-1)}
+            >
+                ← Takaisin
+            </button>
+
             <h2>{list.listname}</h2>
 
             <p>{list.listdescription}</p>
