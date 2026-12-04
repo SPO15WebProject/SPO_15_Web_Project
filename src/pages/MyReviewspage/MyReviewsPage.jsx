@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import "./MyReviewsPage.css";
 
@@ -12,6 +12,8 @@ function formatDate(dateValue) {
 }
 
 function MyReviewsPage() {
+  const navigate = useNavigate();
+
   //Haetaan kirjautunut käyttäjä (user.userid) ja auth-lataustila
   const { user, loading: authLoading } = useAuth();
   const userId = user?.userid ?? null;
@@ -144,6 +146,14 @@ function MyReviewsPage() {
   return (
     <div className="my-reviews-page">
       <div className="my-reviews-card">
+        <button
+          type="button"
+          className="movie-back-button"
+          onClick={() => navigate(-1)}
+        >
+          ← Takaisin
+        </button>
+
         <h2>Omat arvostelut</h2>
 
 

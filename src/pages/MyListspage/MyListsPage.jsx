@@ -115,6 +115,14 @@ const MyListsPage = () => {
 
     return (
         <div className="mylists-container">
+            <button
+                type="button"
+                className="movie-back-button"
+                onClick={() => navigate(-1)}
+            >
+                ← Takaisin
+            </button>
+
             <h3 className="mylists-title">Omat listat</h3>
 
             <h2 className="section-title">
