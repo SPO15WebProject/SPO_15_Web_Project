@@ -12,7 +12,7 @@ function GroupPage() {
 
     //useMovies hook hakee datan
     //tehdään palautetusta arvosta ryhmä
-    const { movies: group, loading, error } = useMovies(
+    const { movies: group, loading, error, refetch } = useMovies(
         `/api/db/GetGroupById/${groupId}`
     )
 
@@ -44,8 +44,14 @@ function GroupPage() {
                 <Link to="/" className="group-action">Takaisin etusivulle</Link>
             </nav>
 
-            <GroupHeader group={currentGroup} isMember={isMember} userId={user?.userid} />
-            
+            <GroupHeader
+                group={currentGroup}
+                isMember={isMember}
+                userId={user?.userid}
+                authLoading={authLoading}
+                onJoin={refetch}
+            />
+
             <div className="group-layout">
                 {/* nollaa osion ryhmän vaihtuessa */}
                 <GroupContent
