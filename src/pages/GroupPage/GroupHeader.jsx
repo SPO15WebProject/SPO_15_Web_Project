@@ -1,8 +1,9 @@
 import Icon from '../../components/Icon/Icon'
 import LeaveGroupButton from './LeaveGroupButton'
+import JoinGroupButton from './JoinGroupButton'
 
 // group ja isMember saadaan sivulta propseina
-function GroupHeader({ group, isMember, userId }) {
+function GroupHeader({ group, isMember, userId, authLoading, onJoin }) {
     const memberCount = group.members.length
 
     return (
@@ -40,6 +41,13 @@ function GroupHeader({ group, isMember, userId }) {
                     <div className="group-member-actions">
                         <span className="group-membership">Olet jäsen</span>
                         <LeaveGroupButton group={group} userId={userId} />
+                    </div>
+                )}
+
+                {/* liittyminen näytetään kirjautuneelle käyttäjälle avoimessa ryhmässä */}
+                {!authLoading && userId && !isMember && !group.inviteonly && (
+                    <div className="group-member-actions">
+                        <JoinGroupButton group={group} onJoin={onJoin} />
                     </div>
                 )}
             </header>

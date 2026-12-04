@@ -4,12 +4,18 @@ import axios from 'axios'
 /**
  * Hook joka etsii valitusta TMDB endpointista elokuva datan
  * @param {*} endpoint tmdb endpoint, e.g ./movies/popular
- * @returns {*} movies: data obj / loading: onko tiedot ladattu / error: error message 
+ * @returns {*} movies: data obj / loading: onko tiedot ladattu / error: error message / refetch: tietojen uudelleen hakeminen
  */
 export default function useMovies(endpoint) {
   const [movies, setMovies] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [fetchCount, setFetchCount] = useState(0)
+
+  // mahdollistaa tietojen hakemisen uudelleen samasta endpointista
+  const refetch = () => {
+    setFetchCount((prev) => prev + 1)
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -37,7 +43,7 @@ export default function useMovies(endpoint) {
     fetchMovies()
 
     return () => controller.abort()
-  }, [endpoint])
+  }, [endpoint, fetchCount])
 
-  return { movies, loading, error }
+  return { movies, loading, error, refetch }
 }
