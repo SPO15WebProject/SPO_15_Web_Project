@@ -46,12 +46,12 @@ function MovieDetails() {
   // Käytetään uusimpia tietoja tai kortin tietoja.
   const displayedMovie = fetchedMovie ?? previewMovie;
 
-  // Haetaan kirjautuneen käyttäjän omat listat.
+  // Haetaan kirjautuneen käyttäjän omat listat sekä ryhmien listat joihin hän voi lisätä elokuvia.
   useEffect(() => {
     const fetchLists = async () => {
       try {
         const response = await fetch(
-          `/api/db/GetListsByUser/${user.userid}`,
+          `/api/db/GetEditableLists`,
           {
             credentials: "include",
           }
@@ -165,6 +165,7 @@ function MovieDetails() {
                 value={list.listid}
               >
                 {list.listname}
+                {list.groupname ? ` (Ryhmä: ${list.groupname})` : ""}
               </option>
             ))}
           </select>

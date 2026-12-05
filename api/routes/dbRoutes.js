@@ -42,6 +42,7 @@ import {
     getListById,
     getListsByUser,
     getListsByGroup,
+    getEditableLists,
     updateList,
     deleteList,
     addMovieToList,
@@ -50,7 +51,7 @@ import {
     removeListFromGroup
 } from "../controllers/listController.js";
 
-import authMiddleware from "../middleware/authMiddleware.js";
+import authMiddleware, { optionalAuth } from "../middleware/authMiddleware.js";
 
 const router = Router()
 
@@ -88,9 +89,10 @@ router.get('/GetReviewsByGroup/:groupId', authMiddleware, getReviewsByGroup);
 
 router.post('/CreateList', authMiddleware, createList)
 router.get('/GetAllLists', getAllLists)
-router.get('/GetListById/:listId', getListById)
+router.get('/GetListById/:listId', optionalAuth, getListById)
 router.get('/GetListsByUser/:userId', getListsByUser)
 router.get('/GetListsByGroup/:groupId', getListsByGroup)
+router.get('/GetEditableLists', authMiddleware, getEditableLists)
 router.put('/UpdateList/:listId', authMiddleware, updateList)
 router.delete('/DeleteList/:listId', authMiddleware, deleteList)
 router.post('/AddMovieToList', authMiddleware, addMovieToList)

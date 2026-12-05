@@ -28,4 +28,19 @@ const authMiddleware = (req, res, next) => {
     }
 }
 
+// Sama tarkistus, mutta ei vaadi kirjautumista: req.user asetetaan vain jos token on kelvollinen.
+export const optionalAuth = (req, res, next) => {
+    const token = req.cookies?.token
+
+    if (token) {
+        try {
+            req.user = jwt.verify(token, process.env.JWT_SECRET)
+        } catch {
+            // virheellinen token käsitellään kuin kirjautumatonta käyttäjää
+        }
+    }
+
+    next()
+}
+
 export default authMiddleware
