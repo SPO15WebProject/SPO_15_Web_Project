@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { addGroupMember, removeGroupMember, deleteGroup } from "../controllers/groupController.js";
-import { findGroupById, insertMember, findMember, deleteMember, deleteGroupById, countAdmins, countMembers } from "../models/groupModel.js";
+import { addGroupMember, removeGroupMember, promoteGroupMember, deleteGroup } from "../controllers/groupController.js";
+import { findGroupById, insertMember, findMember, promoteMember, deleteMember, deleteGroupById, countAdmins, countMembers } from "../models/groupModel.js";
 
 // Tietokantatoiminnot mockattuna jotta testit eivät muuta tietokannan tietoja.
 vi.mock('../models/groupModel.js', () => ({
     findGroupById: vi.fn(),
     insertMember: vi.fn(),
     findMember: vi.fn(),
+    promoteMember: vi.fn(),
     deleteMember: vi.fn(),
     deleteGroupById: vi.fn(),
     countAdmins: vi.fn(),
@@ -234,5 +235,117 @@ describe('Ryhmien käyttöoikeudet', () => {
         expect(deleteGroupById).toHaveBeenCalledWith(5)
         expect(deleteMember).not.toHaveBeenCalled()
         expect(res.status).toHaveBeenCalledWith(200)
+    })
+
+    test('sallii adminin antaa ylläpitäjäoikeudet tavalliselle jäsenelle', async () => {
+        const req = {
+            user: { userid: 7 },
+            body: { groupId: 5, userId: 8 }
+        }
+
+        findMember
+            .mockResolvedValueOnce({ userid: 7, isadmin: true })
+            .mockResolvedValueOnce({ userid: 8, isadmin: false })
+
+        const updatedMember = {
+            groupid: 5,
+            userid: 8,
+            isadmin: true
+        }
+
+        promoteMember.mockResolvedValueOnce(updatedMember)
+
+        await promoteGroupMember(req, res)
+
+        expect(findMember).toHaveBeenCalledWith(5, 7)
+        expect(findMember).toHaveBeenCalledWith(5, 8)
+        expect(promoteMember).toHaveBeenCalledOnce()
+        expect(promoteMember).toHaveBeenCalledWith(5, 8)
+        expect(res.status).toHaveBeenCalledWith(200)
+        expect(res.json).toHaveBeenCalledWith(updatedMember)
+    })
+
+    test('estää ylläpitäjäoikeuksien antamisen väärennetyllä admin tunnisteella', async () => {
+        const req = {
+            user: { userid: 7 },
+            body: {
+                groupId: 5,
+                userId: 8,
+                requesterId: 99
+            }
+        }
+
+        findMember.mockImplementation(async (groupId, userId) => ({
+            groupid: groupId,
+            userid: userId,
+            isadmin: userId === 99
+        }))
+
+        await promoteGroupMember(req, res)
+
+        expect(findMember).toHaveBeenCalledWith(5, 7)
+        expect(res.status).toHaveBeenCalledWith(403)
+        expect(promoteMember).not.toHaveBeenCalled()
+    })
+
+    test('estää ryhmän ulkopuolista käyttäjää antamasta ylläpitäjäoikeuksia', async () => {
+        const req = {
+            user: { userid: 7 },
+            body: { groupId: 5, userId: 8 }
+        }
+
+        findMember.mockResolvedValueOnce(null)
+
+        await promoteGroupMember(req, res)
+
+        expect(findMember).toHaveBeenCalledWith(5, 7)
+        expect(res.status).toHaveBeenCalledWith(403)
+        expect(promoteMember).not.toHaveBeenCalled()
+    })
+
+    test('estää ylläpitäjäoikeuksien antamisen ryhmään kuulumattomalle käyttäjälle', async () => {
+        const req = {
+            user: { userid: 7 },
+            body: { groupId: 5, userId: 8 }
+        }
+
+        findMember
+            .mockResolvedValueOnce({ userid: 7, isadmin: true })
+            .mockResolvedValueOnce(null)
+
+        await promoteGroupMember(req, res)
+
+        expect(findMember).toHaveBeenCalledWith(5, 8)
+        expect(res.status).toHaveBeenCalledWith(404)
+        expect(promoteMember).not.toHaveBeenCalled()
+    })
+
+    test('estää ylläpitäjäoikeuksien antamisen uudelleen adminille', async () => {
+        const req = {
+            user: { userid: 7 },
+            body: { groupId: 5, userId: 8 }
+        }
+
+        findMember
+            .mockResolvedValueOnce({ userid: 7, isadmin: true })
+            .mockResolvedValueOnce({ userid: 8, isadmin: true })
+
+        await promoteGroupMember(req, res)
+
+        expect(res.status).toHaveBeenCalledWith(409)
+        expect(promoteMember).not.toHaveBeenCalled()
+    })
+
+    test('estää ylläpitäjäoikeuksien antamisen virheellisellä tunnisteella', async () => {
+        const req = {
+            user: { userid: 7 },
+            body: { groupId: 5, userId: -1 }
+        }
+
+        await promoteGroupMember(req, res)
+
+        expect(res.status).toHaveBeenCalledWith(400)
+        expect(findMember).not.toHaveBeenCalled()
+        expect(promoteMember).not.toHaveBeenCalled()
     })
 })

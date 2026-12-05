@@ -5,6 +5,7 @@ import {
     countAdmins,
     countMembers,
     insertMember,
+    promoteMember,
     deleteMember,
     deleteGroupById,
     findAllGroups,
@@ -134,6 +135,45 @@ export const removeGroupMember = async (req, res) => {
     }
 };
 
+// PATCH /PromoteGroupMember body: { groupId, userId }
+export const promoteGroupMember = async (req, res) => {
+    const requesterId = req.user.userid;
+    const groupId = Number(req.body?.groupId);
+    const userId = Number(req.body?.userId);
+
+    if (!Number.isInteger(groupId) || groupId <= 0 ||
+        !Number.isInteger(userId) || userId <= 0) {
+        return res.status(400).json({ error: 'groupId and userId must be positive integers' });
+    }
+
+    try {
+        // Vain ryhmän ylläpitäjä voi antaa ylläpitäjäoikeuksia
+        const requester = await findMember(groupId, requesterId);
+        if (requester?.isadmin !== true) {
+            return res.status(403).json({ error: 'Only group admins can promote members' });
+        }
+
+        const target = await findMember(groupId, userId);
+        if (!target) {
+            return res.status(404).json({ error: 'User is not a member of this group' });
+        }
+
+        if (target.isadmin) {
+            return res.status(409).json({ error: 'User is already a group admin' });
+        }
+
+        const member = await promoteMember(groupId, userId);
+        if (!member) {
+            return res.status(404).json({ error: 'User is not a member of this group' });
+        }
+
+        res.status(200).json(member);
+    } catch (error) {
+        console.error('Error promoting group member:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 // DELETE /DeleteGroup/:groupId
 export const deleteGroup = async (req, res) => {
     const { groupId } = req.params;
@@ -169,11 +209,11 @@ export const getAllGroups = async (req, res) => {
         res.status(500).json({ error: 'Internal server error' });
     }
 };
- 
+
 // GET /GetGroupById/:groupId
 export const getGroupById = async (req, res) => {
     const { groupId } = req.params;
- 
+
     try {
         const group = await findGroupById(groupId);
         if (!group) {

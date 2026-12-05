@@ -16,6 +16,7 @@ import {
     createGroup,
     addGroupMember,
     removeGroupMember,
+    promoteGroupMember,
     deleteGroup,
     getGroupById,
     getAllGroups,
@@ -69,6 +70,7 @@ router.put('/UpdatePassword/:userId', authMiddleware, updatePassword)
 router.post('/CreateGroup', authMiddleware, createGroup)
 router.post('/AddGroupMember', authMiddleware, addGroupMember)
 router.delete('/RemoveGroupMember', authMiddleware, removeGroupMember)
+router.patch('/PromoteGroupMember', authMiddleware, promoteGroupMember)
 router.delete('/DeleteGroup/:groupId', authMiddleware, deleteGroup)
 router.get('/GetGroupById/:groupId', getGroupById)
 router.get('/GetAllGroups', getAllGroups)

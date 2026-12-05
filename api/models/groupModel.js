@@ -68,6 +68,16 @@ export const insertMember = async (groupId, userId, isAdmin = false) => {
     return result.rows[0];
 };
 
+export const promoteMember = async (groupId, userId) => {
+    const result = await pool.query(
+        `UPDATE Group_members SET isAdmin = TRUE
+         WHERE groupId = $1 AND userId = $2
+         RETURNING groupId, userId, isAdmin`,
+        [groupId, userId]
+    );
+    return result.rows[0] ?? null;
+};
+
 export const deleteMember = async (groupId, userId) => {
     const result = await pool.query(
         `DELETE FROM Group_members WHERE groupId = $1 AND userId = $2
@@ -96,7 +106,7 @@ export const findAllGroups = async () => {
     );
     return result.rows;
 };
- 
+
 export const findGroupMembers = async (groupId) => {
     const result = await pool.query(
         `SELECT u.userId, u.nickname, gm.isAdmin
@@ -108,4 +118,3 @@ export const findGroupMembers = async (groupId) => {
     );
     return result.rows;
 };
- 
