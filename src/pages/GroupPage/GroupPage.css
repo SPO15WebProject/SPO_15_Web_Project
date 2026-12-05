@@ -225,11 +225,19 @@
     font-weight: 600;
 }
 
-.group-remove-member {
+.group-remove-member,
+.group-promote-member {
     margin-top: 0.4rem;
     padding: 0.3rem 0.6rem;
     font-size: 0.8rem;
-    color: #e05252;
+}
+
+.group-remove-member {
+    color: #fa0b0b;
+}
+
+.group-promote-member {
+    color: var(--accent-color);
 }
 
 /* Ryhmän listan luontilomake */
