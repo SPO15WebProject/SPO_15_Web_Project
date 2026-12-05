@@ -62,7 +62,12 @@ function GroupPage() {
                     authLoading={authLoading}
                 />
 
-                <GroupSidebar group={currentGroup} />
+                <GroupSidebar
+                    group={currentGroup}
+                    isAdmin={isAdmin}
+                    userId={user?.userid}
+                    onRemove={refetch}
+                />
             </div>
         </section>
     )

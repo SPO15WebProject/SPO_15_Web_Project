@@ -1,5 +1,7 @@
+import RemoveMemberButton from './RemoveMemberButton'
+
 // ryhmän tiedot saadaan GroupPage-komponentilta propseina
-function GroupSidebar({ group }) {
+function GroupSidebar({ group, isAdmin, userId, onRemove }) {
     return (
         <aside className="group-panel group-sidebar">
             <section>
@@ -32,7 +34,16 @@ function GroupSidebar({ group }) {
 
                                 {/* admin merkintä tulee backendistä */}
                                 {member.isadmin && (
-                                    <small> Ylläpitäjä</small>
+                                    <small className="group-member-role">Ylläpitäjä</small>
+                                )}
+
+                                {/* ylläpitäjä voi poistaa muita jäseniä */}
+                                {isAdmin && String(member.userid) !== String(userId) && (
+                                    <RemoveMemberButton
+                                        group={group}
+                                        member={member}
+                                        onRemove={onRemove}
+                                    />
                                 )}
                             </div>
                         </li>
