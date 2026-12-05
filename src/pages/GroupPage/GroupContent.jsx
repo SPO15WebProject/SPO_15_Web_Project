@@ -21,7 +21,7 @@ function GroupContent({ groupId, isMember, isAdmin, authLoading }) {
 
     const renderSection = () => {
         if (activeSection === 'lists') {
-            return <GroupLists groupId={groupId} />
+            return <GroupLists groupId={groupId} isMember={isMember && !authLoading} isAdmin={isAdmin} />
         }
 
         // arvostelut ja keskustelu ladataan vasta kun tiedetään että käyttäjä on jäsen

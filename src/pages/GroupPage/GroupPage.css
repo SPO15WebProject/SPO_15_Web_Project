@@ -231,3 +231,11 @@
     font-size: 0.8rem;
     color: #e05252;
 }
+
+/* Ryhmän listan luontilomake */
+.group-list-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}

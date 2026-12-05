@@ -1,17 +1,17 @@
 import { pool } from "./db.js";
 
 const listSelect = `
-    SELECT l.listId, l.userId, u.nickname, l.listName, l.listDescription
+    SELECT l.listId, l.userId, u.nickname, l.listName, l.listDescription, l.groupId
     FROM Lists l
     LEFT JOIN Users u ON u.userId = l.userId
 `;
 
-export const insertList = async (userId, listName, listDescription) => {
+export const insertList = async (userId, listName, listDescription, groupId = null) => {
     const result = await pool.query(
-        `INSERT INTO Lists (userId, listName, listDescription)
-         VALUES ($1, $2, $3)
-         RETURNING listId, userId, listName, listDescription`,
-        [userId, listName, listDescription]
+        `INSERT INTO Lists (userId, listName, listDescription, groupId)
+         VALUES ($1, $2, $3, $4)
+         RETURNING listId, userId, listName, listDescription, groupId`,
+        [userId, listName, listDescription, groupId]
     );
     return result.rows[0];
 };
@@ -41,7 +41,7 @@ export const findListsByUser = async (userId) => {
          FROM Lists l
          LEFT JOIN Users u ON u.userId = l.userId
          LEFT JOIN ListEntries le ON le.listId = l.listId
-         WHERE l.userId = $1
+         WHERE l.userId = $1 AND l.groupId IS NULL
          GROUP BY l.listId, u.nickname
          ORDER BY l.listId`,
         [userId]
@@ -51,13 +51,13 @@ export const findListsByUser = async (userId) => {
 
 export const findListsByGroup = async (groupId) => {
     const result = await pool.query(
-        `SELECT l.listId, l.userId, u.nickname, l.listName, l.listDescription,
+        `SELECT l.listId, l.userId, u.nickname, l.listName, l.listDescription, l.groupId,
                 COUNT(le.movieId)::int AS movieCount
-         FROM GroupList gl
-         JOIN Lists l ON l.listId = gl.listId
+         FROM Lists l
          LEFT JOIN Users u ON u.userId = l.userId
          LEFT JOIN ListEntries le ON le.listId = l.listId
-         WHERE gl.groupId = $1
+         WHERE l.groupId = $1
+            OR l.listId IN (SELECT listId FROM GroupList WHERE groupId = $1)
          GROUP BY l.listId, u.nickname
          ORDER BY l.listId`,
         [groupId]
@@ -71,7 +71,7 @@ export const updateListById = async (listId, listName, listDescription) => {
          SET listName        = COALESCE($1, listName),
              listDescription = COALESCE($2, listDescription)
          WHERE listId = $3
-         RETURNING listId, userId, listName, listDescription`,
+         RETURNING listId, userId, listName, listDescription, groupId`,
         [listName ?? null, listDescription ?? null, listId]
     );
     return result.rows[0] ?? null;
@@ -83,6 +83,20 @@ export const deleteListById = async (listId) => {
         [listId]
     );
     return result.rows[0] ?? null;
+};
+
+// Lists the user can add movies to: own personal lists + lists of groups they belong to
+export const findEditableListsByUser = async (userId) => {
+    const result = await pool.query(
+        `SELECT l.listId, l.listName, l.groupId, g.groupName
+         FROM Lists l
+         LEFT JOIN Groups g ON g.groupId = l.groupId
+         WHERE (l.groupId IS NULL AND l.userId = $1)
+            OR l.groupId IN (SELECT groupId FROM Group_members WHERE userId = $1)
+         ORDER BY g.groupName NULLS FIRST, l.listName`,
+        [userId]
+    );
+    return result.rows;
 };
 
 export const findListMovies = async (listId) => {

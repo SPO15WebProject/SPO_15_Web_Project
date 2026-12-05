@@ -7,6 +7,7 @@ import {
     updateListById,
     deleteListById,
     findListMovies,
+    findEditableListsByUser,
     insertListEntry,
     deleteListEntry,
     findListGroups,
@@ -20,21 +21,64 @@ const toId = (value) => {
     return Number.isInteger(n) && n > 0 ? n : null;
 };
 
-// Tarkista omistaako käyttäjä listan
-const getOwnedList = async (listId, userId, res) => {
+//henkilökohtainen lista: vain omistaja saa muokata kaikkea
+//ryhmän lista: kuka tahansa jäsen saa lisätä/poistaa elokuvia
+//muokkaa/poista vain listan luoja tai ryhmän ylläpitäjä
+export const getListAccess = async (list, userId) => {
+    if (userId == null) {
+        return { canContribute: false, canManage: false };
+    }
+
+    const isCreator = String(list.userid) === String(userId);
+
+    if (list.groupid == null) {
+        return { canContribute: isCreator, canManage: isCreator };
+    }
+
+    const member = await findMember(list.groupid, userId);
+    if (!member) {
+        return { canContribute: false, canManage: false };
+    }
+    return {
+        canContribute: true,
+        canManage: isCreator || member.isadmin === true
+    };
+};
+
+const getAccessibleList = async (listId, userId, res, level = 'manage') => {
     const list = await findListById(listId);
     if (!list) {
         res.status(404).json({ error: 'List not found' });
         return null;
     }
-    if (String(list.userid) !== String(userId)) {
-        res.status(403).json({ error: 'You can only modify your own lists' });
+
+    const access = await getListAccess(list, userId);
+    const allowed = level === 'contribute' ? access.canContribute : access.canManage;
+
+    if (!allowed) {
+        const error = list.groupid == null
+            ? 'You can only modify your own lists'
+            : level === 'contribute'
+                ? 'You must be a member of the group to edit its lists'
+                : 'Only the list creator or a group admin can change or delete this list';
+        res.status(403).json({ error });
         return null;
     }
     return list;
 };
 
-// POST /CreateList (auth) body: { listName, listDescription? }
+const getOwnedList = async (listId, userId, res) => {
+    const list = await getAccessibleList(listId, userId, res, 'manage');
+    if (!list) return null;
+    if (list.groupid != null) {
+        res.status(400).json({ error: 'Group lists already belong to a group' });
+        return null;
+    }
+    return list;
+};
+
+// POST /CreateList (auth) body: { listName, listDescription?, groupId? }
+// groupId annettu = ryhmän lista (vain ryhmän jäsen voi luoda)
 export const createList = async (req, res) => {
     const userId = req.user.userid;
     const { listName: rawName, listDescription: rawDescription } = req.body ?? {};
@@ -50,8 +94,27 @@ export const createList = async (req, res) => {
 
     const listDescription = rawDescription?.trim() || null;
 
+    let groupId = null;
+    if (req.body?.groupId != null) {
+        groupId = toId(req.body.groupId);
+        if (!groupId) {
+            return res.status(400).json({ error: 'Invalid group id' });
+        }
+    }
+
     try {
-        const list = await insertList(userId, listName, listDescription);
+        if (groupId) {
+            const group = await findGroupById(groupId);
+            if (!group) {
+                return res.status(404).json({ error: 'Group not found' });
+            }
+            const member = await findMember(groupId, userId);
+            if (!member) {
+                return res.status(403).json({ error: 'You must be a member of the group to create a list in it' });
+            }
+        }
+
+        const list = await insertList(userId, listName, listDescription, groupId);
         res.status(201).json(list);
     } catch (error) {
         // 23503 = viiteavainvirhe, käyttäjää ei löydy
@@ -86,11 +149,12 @@ export const getListById = async (req, res) => {
         if (!list) {
             return res.status(404).json({ error: 'List not found' });
         }
-        const [movies, groups] = await Promise.all([
+        const [movies, groups, access] = await Promise.all([
             findListMovies(listId),
-            findListGroups(listId)
+            findListGroups(listId),
+            getListAccess(list, req.user?.userid)
         ]);
-        res.status(200).json({ ...list, movies, groups });
+        res.status(200).json({ ...list, movies, groups, ...access });
     } catch (error) {
         console.error('Error fetching list:', error);
         res.status(500).json({ error: 'Internal server error' });
@@ -158,7 +222,7 @@ export const updateList = async (req, res) => {
     }
 
     try {
-        const list = await getOwnedList(listId, req.user.userid, res);
+        const list = await getAccessibleList(listId, req.user.userid, res, 'manage');
         if (!list) return;
 
         const updated = await updateListById(listId, listName, listDescription);
@@ -178,13 +242,24 @@ export const deleteList = async (req, res) => {
     }
 
     try {
-        const list = await getOwnedList(listId, req.user.userid, res);
+        const list = await getAccessibleList(listId, req.user.userid, res, 'manage');
         if (!list) return;
 
         await deleteListById(listId);
         res.status(200).json({ success: true, message: 'List deleted' });
     } catch (error) {
         console.error('Error deleting list:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+// GET /GetEditableLists (auth)
+export const getEditableLists = async (req, res) => {
+    try {
+        const lists = await findEditableListsByUser(req.user.userid);
+        res.status(200).json(lists);
+    } catch (error) {
+        console.error('Error fetching editable lists:', error);
         res.status(500).json({ error: 'Internal server error' });
     }
 };
@@ -199,7 +274,7 @@ export const addMovieToList = async (req, res) => {
     }
 
     try {
-        const list = await getOwnedList(listId, req.user.userid, res);
+        const list = await getAccessibleList(listId, req.user.userid, res, 'contribute');
         if (!list) return;
 
         const entry = await insertListEntry(listId, movieId);
@@ -223,7 +298,7 @@ export const removeMovieFromList = async (req, res) => {
     }
 
     try {
-        const list = await getOwnedList(listId, req.user.userid, res);
+        const list = await getAccessibleList(listId, req.user.userid, res, 'contribute');
         if (!list) return;
 
         const removed = await deleteListEntry(listId, movieId);

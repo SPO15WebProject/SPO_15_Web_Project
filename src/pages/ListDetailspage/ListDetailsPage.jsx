@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import "./ListDetailsPage.css";
 
 const ListDetailsPage = () => {
@@ -119,6 +119,14 @@ const ListDetailsPage = () => {
 
             <h2>{list.listname}</h2>
 
+            {/* ryhmän lista: linkki takaisin ryhmään */}
+            {list.groupid != null && (
+                <p>
+                    <Link to={`/groups/${list.groupid}`}>Ryhmän lista</Link>
+                    {list.nickname && <> · Luonut {list.nickname}</>}
+                </p>
+            )}
+
             <p>{list.listdescription}</p>
 
             {error && <p>{error}</p>}
@@ -148,15 +156,18 @@ const ListDetailsPage = () => {
                                     </span>
                                 </h3>
                             </div>
-                            <button
-                                className="remove-movie-btn"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleRemoveMovie(movie.id)
-                                }}
-                            >
-                                Poista
-                            </button>
+                            {/* vain muokkausoikeuden omaava näkee poistopainikkeen */}
+                            {list.cancontribute && (
+                                <button
+                                    className="remove-movie-btn"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleRemoveMovie(movie.id)
+                                    }}
+                                >
+                                    Poista
+                                </button>
+                            )}
                         </div>
                     ))
                 )}
