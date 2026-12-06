@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import CopyListLinkButton from "./CopyListButton";
 import "./ListDetailsPage.css";
 
 const ListDetailsPage = () => {
@@ -128,6 +129,7 @@ const ListDetailsPage = () => {
             )}
 
             <p>{list.listdescription}</p>
+            <CopyListLinkButton key={list.listid} listId={list.listid} />
 
             {error && <p>{error}</p>}
 
@@ -157,7 +159,7 @@ const ListDetailsPage = () => {
                                 </h3>
                             </div>
                             {/* vain muokkausoikeuden omaava näkee poistopainikkeen */}
-                            {list.cancontribute && (
+                            {list.canContribute && (
                                 <button
                                     className="remove-movie-btn"
                                     onClick={(e) => {
