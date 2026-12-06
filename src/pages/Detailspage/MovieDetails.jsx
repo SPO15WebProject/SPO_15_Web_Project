@@ -138,6 +138,11 @@ function MovieDetails() {
           <MovieInformation
             displayedMovie={displayedMovie}
             fetchedMovie={fetchedMovie}
+            user={user}
+            lists={lists}
+            selectedList={selectedList}
+            onSelectList={setSelectedList}
+            onAddToList={handleAddToList}
           />
 
           {fetchedMovie && (
@@ -150,35 +155,6 @@ function MovieDetails() {
         </div>
       )}
 
-      {/* Elokuvan lisääminen kirjautuneen käyttäjän listalle. */}
-      {user && displayedMovie && (
-        <div className="add-to-list-container">
-          <select
-            value={selectedList}
-            onChange={(e) => setSelectedList(e.target.value)}
-          >
-            <option value="">Valitse lista</option>
-
-            {lists.map((list) => (
-              <option
-                key={list.listid}
-                value={list.listid}
-              >
-                {list.listname}
-                {list.groupname ? ` (Ryhmä: ${list.groupname})` : ""}
-              </option>
-            ))}
-          </select>
-
-          <button
-            type="button"
-            className="add-to-list-btn"
-            onClick={handleAddToList}
-          >
-            Lisää listalle
-          </button>
-        </div>
-      )}
 
       {/* Arvostelulomake ja käyttäjien arvostelut. */}
       {displayedMovie && (

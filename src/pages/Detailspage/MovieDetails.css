@@ -191,31 +191,42 @@
 
 .add-to-list-container {
   display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 1rem;
-  margin: 1.5rem 0 2rem 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+  width: 100%;
+  margin-top: 0.75rem;
+  box-sizing: border-box;
 }
 
 .add-to-list-container select {
+  width: 54%;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #666;
   background-color: #1f1f1f;
   color: white;
-  border: 1px solid #444;
-  border-radius: 10px;
-  padding: 0.7rem;
-}
-
-.add-to-list-btn {
-  background-color: #1f1d1d;
-  color: white;
-  border: none;
-  border-radius: 10px;
-  padding: 0.7rem 1.2rem;
+  font-size: 0.9rem;
+  box-sizing: border-box;
   cursor: pointer;
 }
 
+.add-to-list-btn {
+  width: 150px;
+  max-width: 100%;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #666;
+  border-radius: 8px;
+  background: #292929;
+  color: #f0f0f0;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
 .add-to-list-btn:hover {
-  background-color: #3a3a3a;
+  background: #444;
+  border-color: #aaa;
 }
 
 /*Tumma infokortti, genret ja näyttelijät. */
