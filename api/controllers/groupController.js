@@ -9,7 +9,8 @@ import {
     deleteMember,
     deleteGroupById,
     findAllGroups,
-    findGroupMembers
+    findGroupMembers,
+    findGroupsByUserId
 } from "../models/groupModel.js";
 
 // POST /CreateGroup — lomakkeelta saadaan nimi, kuvaus ja ryhmän tyyppi.
@@ -248,6 +249,22 @@ export const getMyGroups = async (req, res) => {
         res.status(200).json(myGroups);
     } catch (error) {
         console.error('Error fetching user groups:', error);
-        res.status(500).json({ error: 'Internal server error'});
+        res.status(500).json({ error: 'Internal server error' });
     }
+};
+
+// GET /GetGroupsByUser/:userId
+export const getGroupsByUser = async (req, res) => {
+    const { userId } = req.params;
+
+    try {
+        const groups = await findGroupsByUserId(userId);
+        res.status(200).json(groups);
+
+    } catch (error) {
+        console.error('Error fetching user groups:', error);
+        res.status(500).json({ error: 'Internal server error' });
+
+    }
+
 };

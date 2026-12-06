@@ -10,8 +10,10 @@ function UserProfilePage() {
     const [profileUser, setProfileUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [reviews, setReviews] = useState([]);
+    const [groups, setGroups] = useState([]);
+    const [lists, setLists] = useState([]);
 
-
+    //Hakee käyttäjän
     useEffect(() => {
         const fetchUser = async () => {
             try {
@@ -23,14 +25,14 @@ function UserProfilePage() {
                 );
 
                 if (!response.ok) {
-                    throw new Error("Failed to fetch user");
+                    throw new Error("Käyttäjän hakeminen epäonnistui");
                 }
 
                 const data = await response.json();
                 setProfileUser(data);
 
             } catch (error) {
-                console.error("Error fetching user:", error);
+                console.error("Virhe käyttäjän hakemisessa:", error);
             } finally {
                 setLoading(false);
             }
@@ -47,7 +49,7 @@ function UserProfilePage() {
                 );
 
                 if (!response.ok) {
-                    throw new Error("Failed to fetch reviews");
+                    throw new Error("Arvostelujen hakeminen epäonnistui");
                 }
 
                 const data = await response.json();
@@ -55,13 +57,65 @@ function UserProfilePage() {
                 setReviews(data);
 
             } catch (error) {
-                console.error("Error fetching reviews:", error);
+                console.error("Virhe arvostelujen hakemisessa:", error);
             }
+        };
+
+        //Käyttäjän ryhmät
+        const fetchGroups = async () => {
+            try {
+                const response = await fetch(
+                    `/api/db/GetGroupsByUser/${userId}`,
+                    {
+                        credentials: "include",
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Ryhmien hakeminen epäonnistui");
+                }
+
+                const data = await response.json();
+
+                setGroups(data);
+            } catch (error) {
+                console.error("Virhe ryhmien hakemisessa:", error);
+            }
+        };
+
+        //Käyttäjän listat
+        const fetchLists = async () => {
+
+            try {
+
+                const response = await fetch(
+                    `/api/db/GetListsByUser/${userId}`,
+                    {
+                        credentials: "include",
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Listojen hakeminen epäonnistui");
+                }
+
+                const data = await response.json();
+
+                setLists(data);
+
+            } catch (error) {
+
+                console.error("Virhe listojen hakemisessa:", error);
+
+            }
+
         };
 
 
         fetchUser();
         fetchReviews();
+        fetchGroups();
+        fetchLists();
 
 
     }, [userId]);
@@ -80,31 +134,86 @@ function UserProfilePage() {
 
     return (
         <div className="profile-page">
-            <h3 className="profile-username">
-                 {profileUser.nickname}
-            </h3>
 
-            <div className="profile-reviews">
-                <h3>Käyttäjän arvostelut</h3>
+            <h1 className="profile-username">
+                {profileUser.nickname}
+            </h1>
 
-                {reviews.length === 0 ? (
-                    <p>Ei arvosteluja.</p>
-                ) : (
-                    reviews.map((review) => (
-                        <div key={review.id} className="review-card">
-                            <Link to={`/movies/${review.movieId ?? review.movieid}`}>
-                                Elokuva #{review.movieId ?? review.movieid}
-                            </Link>
 
-                            <p>
-                                <strong>{review.stars}/10</strong>
-                            </p>
+            <div className="profile-content">
 
-                            {review.text && <p>{review.text}</p>}
-                        </div>
-                    ))
-                )}
+                <div className="profile-reviews">
+
+                    <h3>Käyttäjän arvostelut</h3>
+
+                    {reviews.length === 0 ? (
+                        <p>Ei arvosteluja.</p>
+                    ) : (
+                        reviews.map((review) => (
+                            <div
+                                key={review.id}
+                                className="review-card"
+                            >
+                                <Link to={`/movies/${review.movieId ?? review.movieid}`}>
+                                    Elokuva #{review.movieId ?? review.movieid}
+                                </Link>
+
+                                <p>
+                                    <strong>{review.stars}/10</strong>
+                                </p>
+
+                                {review.text && <p>{review.text}</p>}
+                            </div>
+                        ))
+                    )}
+
+                </div>
+
+                <div>
+
+                    <div className="profile-groups">
+
+                        <h3>Käyttäjän ryhmät</h3>
+
+                        {groups.length === 0 ? (
+                            <p>Ei ryhmiä.</p>
+                        ) : (
+                            groups.map((group) => (
+                                <div
+                                    key={group.groupid}
+                                    className="group-card"
+                                >
+                                    {group.groupname}
+                                </div>
+                            ))
+                        )}
+
+                    </div>
+
+                    <div className="profile-lists">
+
+                        <h3>Käyttäjän listat</h3>
+
+                        {lists.length === 0 ? (
+                            <p>Ei listoja.</p>
+                        ) : (
+                            lists.map((list) => (
+                                <Link
+                                    key={list.listid}
+                                    to={`/lists/${list.listid}`}
+                                    className="list-card"
+                                >
+                                    {list.listname}
+                                </Link>
+                            ))
+                        )}
+
+                    </div>
+
+                </div>
+
             </div>
+
         </div>
     );
 }

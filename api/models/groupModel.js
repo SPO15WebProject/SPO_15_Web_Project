@@ -118,3 +118,19 @@ export const findGroupMembers = async (groupId) => {
     );
     return result.rows;
 };
+
+export const findGroupsByUserId = async (userId) => {
+
+    const result = await pool.query(
+    `SELECT g.groupId, g.groupName, g.groupDescription
+   FROM Groups g
+   JOIN Group_members gm ON gm.groupId = g.groupId
+   WHERE gm.userId = $1
+   ORDER BY g.groupName`,
+    [userId]
+
+    );
+
+    return result.rows;
+
+};

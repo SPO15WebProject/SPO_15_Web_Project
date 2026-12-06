@@ -261,10 +261,16 @@ function MovieReviews({ displayedMovie }) {
                   <p>{review.text}</p>
 
                   <small>
-                    <Link to={`/users/${review.userid}`}>
+                    <Link
+                      to={
+                        user && review.userid === user.userid
+                          ? "/profile"
+                          : `/users/${review.userid}`
+                      }
+                    >
                       {review.nickname}
-                      </Link>
-                    </small>
+                    </Link>
+                  </small>
 
                   {/* Muokkaus- ja poistopainikkeet näytetään vain arvostelun omistajalle. */}
                   {user && review.userid === user.userid && (
