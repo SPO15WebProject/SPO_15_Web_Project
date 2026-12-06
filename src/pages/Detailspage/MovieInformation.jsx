@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import MovieTrailer from "./MovieTrailer";
 
 // Maiden ja kielten suomenkieliset nimet.
 const countryNames = new Intl.DisplayNames(["fi"], {
@@ -41,18 +42,25 @@ function MovieInformation({ displayedMovie, fetchedMovie }) {
   return (
     <div className="movie-header">
 
-      {/* Elokuvan juliste */}
-      <div className="movie-details-poster">
-        {posterUrl ? (
-          <img
-            src={posterUrl}
-            alt={displayedMovie.title}
-            width="500"
-            height="750"
-          />
-        ) : (
-          <p>Juliste puuttuu</p>
-        )}
+      {/* Elokuvan juliste ja traileri */}
+      <div className="movie-poster-container">
+        <div className="movie-details-poster">
+          {posterUrl ? (
+            <img
+              src={posterUrl}
+              alt={displayedMovie.title}
+              width="500"
+              height="750"
+            />
+          ) : (
+            <p>Juliste puuttuu</p>
+          )}
+        </div>
+
+        <MovieTrailer
+          key={displayedMovie.id}
+          videos={fetchedMovie?.videos}
+        />
       </div>
 
       {/* Elokuvan perustiedot */}

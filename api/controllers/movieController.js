@@ -5,8 +5,9 @@ export const getMovie = async (req, res) => {
     const { data } = await tmdb().get(`/movie/${req.params.id}`, {
       params: {
         language: 'fi-FI',
-        // Haetaan näyttelijätiedot
-        append_to_response: 'credits'
+        // Haetaan näyttelijätiedot ja videot
+        append_to_response: 'credits,videos',
+        include_video_language: 'fi,en'
       }
     })
     res.json(data)

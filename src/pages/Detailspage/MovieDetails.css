@@ -338,4 +338,80 @@
   transition: background-color 0.2s ease;
 }
 
-/*
+/* Juliste ja traileripainike allekkain. */
+.movie-poster-container {
+  flex: 0 0 280px;
+  width: 280px;
+  max-width: 100%;
+}
+
+.movie-poster-container .movie-details-poster {
+  width: 100%;
+}
+
+/* Traileripainike julisteen levyisenä. */
+.movie-trailer-button {
+  width: 100%;
+  margin-top: 1rem;
+  padding: .65rem 1rem;
+  border: 1px solid #666;
+  border-radius: 8px;
+  background: #292929;
+  color: #f0f0f0;
+  cursor: pointer;
+}
+
+.movie-trailer-button:hover {
+  background: #444;
+  border-color: #aaa;
+}
+
+/* Trailerin katseluikkuna. */
+.movie-trailer-dialog {
+  width: min(900px, 90vw);
+  max-height: 90vh;
+  margin: auto;
+  padding: 1rem;
+  box-sizing: border-box;
+  background: #202124;
+  color: #f0f0f0;
+  border: 1px solid #666;
+  border-radius: 12px;
+}
+
+.movie-trailer-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.movie-trailer-close {
+  display: block;
+  margin: 0 0 .75rem auto;
+  padding: .3rem .8rem;
+  border: 1px solid #666;
+  border-radius: 8px;
+  background: #292929;
+  color: #f0f0f0;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.movie-trailer-close:hover {
+  background: #444;
+  border-color: #aaa;
+}
+
+/* Videosoittimen kuvasuhde 16:9. */
+.movie-trailer-dialog iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: none;
+}
+
+@media (max-width: 768px) {
+  .movie-poster-container {
+    flex: none;
+    width: 240px;
+  }
+}

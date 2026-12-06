@@ -7,13 +7,24 @@ afterEach(() => {
 })
 
 describe('movieController testit', () => {
-    test('palauttaa elokuvan tiedot ja julistepolun', async () => {
+    test('palauttaa elokuvan tiedot, julistepolun ja videot', async () => {
         const mockData = {
             id: 7,
             title: 'Testielokuva',
-            poster_path: '/test-poster.jpg'
+            poster_path: '/test-poster.jpg',
+            videos: {
+                results: [
+                    {
+                        key: 'abcdefghijk',
+                        site: 'YouTube',
+                        type: 'Trailer',
+                        official: true,
+                        iso_639_1: 'en'
+                    }
+                ]
+            }
         }
-        
+
         //mockattu GET-pyyntö palauttaa testitiedot
         const mockedGet = vi.fn().mockResolvedValueOnce({
             data: mockData
@@ -39,7 +50,8 @@ describe('movieController testit', () => {
         expect(mockedGet).toHaveBeenCalledWith('/movie/7', {
             params: {
                 language: 'fi-FI',
-                append_to_response: 'credits'
+                append_to_response: 'credits,videos',
+                include_video_language: 'fi,en'
             }
         })
         expect(res.json).toHaveBeenCalledWith(mockData)
