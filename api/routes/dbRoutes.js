@@ -20,7 +20,8 @@ import {
     deleteGroup,
     getGroupById,
     getAllGroups,
-    getMyGroups
+    getMyGroups,
+    getGroupsByUser
 } from "../controllers/groupController.js";
 import {
     createGroupMessage,
@@ -75,6 +76,7 @@ router.delete('/DeleteGroup/:groupId', authMiddleware, deleteGroup)
 router.get('/GetGroupById/:groupId', getGroupById)
 router.get('/GetAllGroups', getAllGroups)
 router.get('/GetMyGroups', authMiddleware, getMyGroups)
+router.get('/GetGroupsByUser/:userId', authMiddleware, getGroupsByUser)
 
 router.post('/CreateGroupMessage', authMiddleware, createGroupMessage)
 router.get('/GetGroupMessages/:groupId', authMiddleware, getGroupMessages)
