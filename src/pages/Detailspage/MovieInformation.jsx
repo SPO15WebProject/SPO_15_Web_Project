@@ -32,7 +32,15 @@ function originLink(type, code) {
 }
 
 // Näytetään elokuvan juliste ja perustiedot.
-function MovieInformation({ displayedMovie, fetchedMovie }) {
+function MovieInformation({
+  displayedMovie,
+  fetchedMovie,
+  user,
+  lists = [],
+  selectedList = "",
+  onSelectList,
+  onAddToList
+}) {
 
   // Muodostetaan julisteen osoite.
   const posterUrl = displayedMovie.poster_path
@@ -61,6 +69,35 @@ function MovieInformation({ displayedMovie, fetchedMovie }) {
           key={displayedMovie.id}
           videos={fetchedMovie?.videos}
         />
+
+        {user && (
+          <div className="add-to-list-container">
+            <select
+              value={selectedList}
+              onChange={(e) => onSelectList?.(e.target.value)}
+            >
+              <option value="">Valitse lista</option>
+
+              {lists.map((list) => (
+                <option
+                  key={list.listid}
+                  value={list.listid}
+                >
+                  {list.listname}
+                  {list.groupname ? ` (Ryhmä: ${list.groupname})` : ""}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              className="add-to-list-btn"
+              onClick={onAddToList}
+            >
+              Lisää listalle
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Elokuvan perustiedot */}
