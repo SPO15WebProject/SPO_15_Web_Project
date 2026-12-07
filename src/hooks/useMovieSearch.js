@@ -30,12 +30,12 @@ export default function useMovieSearch({ query, type, genre, filters }) {
 
   // Valitaan hakutavan mukainen rajapintareitti.
   const searchPath = isOriginSearch
-    ? '/movies/search/origin'
+    ? '/api/movies/search/origin'
     : isGenreSearch
-      ? '/movies/search/genre'
+      ? '/api/movies/search/genre'
       : type === 'actor'
-        ? '/movies/search/actor'
-        : '/movies/search'
+        ? '/api/movies/search/actor'
+        : '/api/movies/search'
 
   // Luetaan aktiiviset suodattimet.
   const {

@@ -24,7 +24,7 @@ function MovieDetails() {
     movies: movie,
     loading,
     error
-  } = useMovies(`/movies/${id}`);
+  } = useMovies(`/api/movies/${id}`);
 
   const [lists, setLists] = useState([]);
   const [selectedList, setSelectedList] = useState("");

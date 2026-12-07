@@ -79,7 +79,7 @@ const ListDetailsPage = () => {
                 setError("");
                 // Haetaan kaikkien listalla olevien elokuvien tiedot samanaikaisesti.
                 const responses = await Promise.all(
-                    list.movies.map((movieId) => fetch(`/movies/${movieId}`))
+                    list.movies.map((movieId) => fetch(`/api/movies/${movieId}`))
                 );
 
                 for (const response of responses) {

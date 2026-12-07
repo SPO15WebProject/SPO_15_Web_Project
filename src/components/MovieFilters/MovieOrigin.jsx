@@ -23,8 +23,8 @@ export default function MovieOrigin({
 
     // Valitaan oikea backend-reitti.
     const endpoint = isCountry
-      ? '/movies/countries'
-      : '/movies/languages'
+      ? '/api/movies/countries'
+      : '/api/movies/languages'
 
     axios.get(endpoint, {
       signal: controller.signal

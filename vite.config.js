@@ -7,7 +7,6 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 5173,
     proxy: {
-    '/movies': { target: 'http://backend:3000', changeOrigin: true },
     '/api':    { target: 'http://backend:3000', changeOrigin: true },
   }
   }
