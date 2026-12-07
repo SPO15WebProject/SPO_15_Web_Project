@@ -30,7 +30,7 @@ app.use(express.urlencoded({ extended: false }))
 app.use(cookieParser())
 
 app.use('/api/tests', testRouter)
-app.use('/movies', movieRoutes)
+app.use('/api/movies', movieRoutes)
 app.use('/api/db', dbRoutes)
 
 // Health check endpoint for database connectivity

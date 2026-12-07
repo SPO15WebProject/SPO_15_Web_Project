@@ -4,7 +4,7 @@ import MovieSection from '../../components/MovieSection/MovieSection'
 
 // Sivu, jolla näytetään kaikki viikon trendaavat elokuvat.
 function TrendingPage() {
-  const { movies, loading, error } = useBrowseMovies('/movies/trending')
+  const { movies, loading, error } = useBrowseMovies('/api/movies/trending')
 
   useBrowseScroll(!loading)
 

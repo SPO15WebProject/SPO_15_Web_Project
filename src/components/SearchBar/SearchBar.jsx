@@ -49,7 +49,7 @@ function SearchBar() {
 
     const fetchGenres = async () => {
       try {
-        const response = await axios.get('/movies/genres', {
+        const response = await axios.get('/api/movies/genres', {
           signal: controller.signal
         })
 
@@ -111,7 +111,7 @@ function SearchBar() {
     const timer = setTimeout(async () => {
       try {
         const response = await axios.get(
-          `/movies/search?query=${encodeURIComponent(query)}`,
+          `/api/movies/search?query=${encodeURIComponent(query)}`,
           { signal: controller.signal }
         )
 

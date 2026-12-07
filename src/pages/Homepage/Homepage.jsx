@@ -4,8 +4,8 @@ import { useBrowseScroll } from '../../hooks/useMovieBrowse'
 import MovieSection from '../../components/MovieSection/MovieSection'
 
 function HomePage() {
-  const trending = useBrowseMovies('/movies/trending')
-  const popular = useBrowseMovies('/movies/popular')
+  const trending = useBrowseMovies('/api/movies/trending')
+  const popular = useBrowseMovies('/api/movies/popular')
 
   useBrowseScroll(!trending.loading && !popular.loading)
 

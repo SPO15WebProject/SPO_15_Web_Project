@@ -3,7 +3,7 @@ import { useBrowseScroll } from '../../hooks/useMovieBrowse'
 import MovieSection from '../../components/MovieSection/MovieSection'
 
 function PopularPage() {
-  const { movies, loading, error } = useBrowseMovies('/movies/popular')
+  const { movies, loading, error } = useBrowseMovies('/api/movies/popular')
 
   useBrowseScroll(!loading)
 

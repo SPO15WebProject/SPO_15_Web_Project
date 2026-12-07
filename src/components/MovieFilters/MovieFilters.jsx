@@ -42,7 +42,7 @@ function MovieFilters({
       setGenresError(null)
 
       try {
-        const response = await axios.get('/movies/genres', {
+        const response = await axios.get('/api/movies/genres', {
           signal: controller.signal
         })
 
