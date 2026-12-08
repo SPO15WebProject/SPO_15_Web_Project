@@ -1,4 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
+import { useBrowseScroll } from '../../hooks/useMovieBrowse'
 import GroupCard from './GroupCard'
 import useMovies from '../../hooks/Usemovies'
 import './GroupPage.css'
@@ -10,6 +12,13 @@ function MyGroupsPage() {
     const { movies: groups, loading, error } = useMovies(
         '/api/db/GetMyGroups'
     )
+
+    // avataan näkymä alusta jo latauksen aikana
+    useLayoutEffect(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    }, [])
+
+    useBrowseScroll(!loading && !error)
 
     if (error) {
         return (

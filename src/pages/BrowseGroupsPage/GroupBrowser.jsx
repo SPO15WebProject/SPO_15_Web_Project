@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
+import { useBrowseScroll } from '../../hooks/useMovieBrowse'
 import { Link } from 'react-router-dom'
 import useMovies from '../../hooks/Usemovies'
 import GroupCard from '../GroupPage/GroupCard'
@@ -8,6 +9,13 @@ function GroupBrowser() {
 
     // haetaan hookilla kaikki ryhmät
     const { movies: groups, loading, error } = useMovies('/api/db/GetAllGroups')
+
+        // avataan näkymä alusta jo latauksen aikana
+    useLayoutEffect(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    }, [])
+
+    useBrowseScroll(!loading && !error)
 
     if (loading) return <p role="status">Ladataan ryhmiä...</p>
     if (error) return <p role="alert">Ryhmien hakeminen epäonnistui.</p>
