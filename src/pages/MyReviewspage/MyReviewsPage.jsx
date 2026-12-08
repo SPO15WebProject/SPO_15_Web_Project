@@ -21,6 +21,7 @@ function MyReviewsPage() {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [movies, setMovies] = useState({});
 
   const [editingReviewId, setEditingReviewId] = useState(null);
   const [editedText, setEditedText] = useState("");
@@ -66,6 +67,39 @@ function MyReviewsPage() {
 
     fetchMyReviews();
   }, [userId, authLoading]);
+
+  //Elokuvan hakeminen 
+  useEffect(() => {
+    const fetchMovies = async () => {
+      const movieMap = {};
+
+      try {
+        const responses = await Promise.all(
+          reviews.map((review) => {
+            const movieId = review.movieId ?? review.movieid;
+            return fetch(`/api/movies/${movieId}`);
+          })
+        );
+
+        const moviesData = await Promise.all(
+          responses.map((response) => response.json())
+        );
+
+        moviesData.forEach((movie) => {
+          movieMap[movie.id] = movie;
+        });
+
+        setMovies(movieMap);
+      } catch (error) {
+        console.error("Elokuvien haku epäonnistui:", error);
+      }
+    };
+
+    if (reviews.length > 0) {
+      fetchMovies();
+    }
+  }, [reviews]);
+
 
   //Arvostelun poistaminen
   const handleDelete = async (reviewId) => {
@@ -156,36 +190,57 @@ function MyReviewsPage() {
 
         <h2>Omat arvostelut</h2>
 
-
         {error && <p className="my-reviews-error">{error}</p>}
-
 
         {isPageLoading ? (
           <p>Ladataan arvosteluja...</p>
         ) : !user ? (
           <p>
-            <Link to="/Login">Kirjaudu sisään nähdäksesi omat arvostelusi.</Link>
+            <Link to="/Login">
+              Kirjaudu sisään nähdäksesi omat arvostelusi.
+            </Link>
           </p>
         ) : reviews.length === 0 ? (
           <p>Et ole vielä kirjoittanut arvosteluja.</p>
         ) : (
           <div className="my-reviews-list">
             {reviews.map((review) => {
-
               const movieId = review.movieId ?? review.movieid;
               const created = review.createdAt ?? review.createdat;
               const dateText = formatDate(created);
 
               return (
-                <div key={review.id} className="my-review-item">
-                  <div className="my-review-header">
-                    <div>
+                <div
+                  key={review.id}
+                  className="my-review-item"
+                >
+                  <div className="review-movie-info">
+                    {movies[movieId]?.poster_path && (
+                      <img
+                        src={`https://image.tmdb.org/t/p/w154${movies[movieId].poster_path}`}
+                        alt={movies[movieId]?.title}
+                        className="review-poster"
+                      />
+                    )}
+
+                    <div className="review-movie-meta">
                       <h3>
-                        <Link to={`/movies/${movieId}`}>Elokuva #{movieId}</Link>
+                        <Link to={`/movies/${movieId}`}>
+                          {movies[movieId]?.title ||
+                            `Elokuva ${movieId}`}
+                        </Link>
                       </h3>
-                      {dateText && <span className="my-review-date">{dateText}</span>}
+
+                      {dateText && (
+                        <span className="my-review-date">
+                          {dateText}
+                        </span>
+                      )}
                     </div>
-                    <span className="my-review-stars">{review.stars} / 10</span>
+
+                    <span className="my-review-stars">
+                      {review.stars} / 10
+                    </span>
                   </div>
 
                   {editingReviewId === review.id ? (
@@ -193,7 +248,9 @@ function MyReviewsPage() {
                       <textarea
                         className="edit-review-textarea"
                         value={editedText}
-                        onChange={(e) => setEditedText(e.target.value)}
+                        onChange={(e) =>
+                          setEditedText(e.target.value)
+                        }
                       />
 
                       <input
@@ -202,20 +259,26 @@ function MyReviewsPage() {
                         min="0"
                         max="10"
                         value={editedStars}
-                        onChange={(e) => setEditedStars(Number(e.target.value))}
+                        onChange={(e) =>
+                          setEditedStars(Number(e.target.value))
+                        }
                       />
 
                       <div className="review-action-buttons">
                         <button
                           className="save-review-btn"
-                          onClick={() => handleSaveEdit(review.id)}
+                          onClick={() =>
+                            handleSaveEdit(review.id)
+                          }
                         >
                           Tallenna
                         </button>
 
                         <button
                           className="cancel-review-btn"
-                          onClick={() => setEditingReviewId(null)}
+                          onClick={() =>
+                            setEditingReviewId(null)
+                          }
                         >
                           Peruuta
                         </button>
@@ -224,7 +287,8 @@ function MyReviewsPage() {
                   ) : (
                     <>
                       <p className="my-review-text">
-                        {review.text || "Ei arvostelutekstiä."}
+                        {review.text ||
+                          "Ei arvostelutekstiä."}
                       </p>
 
                       <div className="review-action-buttons">
@@ -237,7 +301,9 @@ function MyReviewsPage() {
 
                         <button
                           className="delete-review-btn"
-                          onClick={() => handleDelete(review.id)}
+                          onClick={() =>
+                            handleDelete(review.id)
+                          }
                         >
                           Poista arvostelu
                         </button>
@@ -255,3 +321,5 @@ function MyReviewsPage() {
 }
 
 export default MyReviewsPage;
+
+
