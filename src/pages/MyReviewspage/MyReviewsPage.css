@@ -1,4 +1,3 @@
-
 .my-reviews-page {
   min-height: calc(100vh - 60px);
   padding: 2rem 1.5rem;
@@ -135,7 +134,7 @@
 }
 
 .edit-review-btn:hover {
-  background-color: #444;
+  background-color: gold;
 }
 
 .review-action-buttons {
@@ -168,4 +167,44 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   background-color: #323232;
   color: #f3f4f6;
+}
+
+.review-movie-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.review-poster {
+  width: 70px;
+  height: auto;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.review-movie-meta {
+  flex: 1;
+}
+
+.review-movie-meta h3 {
+  margin: 0;
+}
+
+.review-movie-meta a {
+  color: white;
+  text-decoration: none;
+}
+
+.review-movie-meta a:hover {
+  text-decoration: underline;
+}
+
+.my-review-stars {
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.review-movie-meta a:hover {
+  color: gold;
 }
