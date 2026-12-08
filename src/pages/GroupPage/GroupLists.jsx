@@ -67,21 +67,18 @@ function GroupLists({ groupId, isMember, isAdmin }) {
         }
     }
 
-    if (error) {
-        return (
-            <p role="alert">
-                Ryhmän elokuvalistojen hakeminen epäonnistui.
-            </p>
-        )
-    }
-
-    if (loading) {
-        return <p role="status">Ladataan elokuvalistoja...</p>
-    }
-
     return (
         <>
             <h2>Yhteiset elokuvalistat</h2>
+            <p className="group-list-status" role="status">
+                {loading ? 'Ladataan elokuvalistoja...' : ''}
+            </p>
+
+            {error && (
+                <p role="alert">
+                    Ryhmän elokuvalistojen hakeminen epäonnistui.
+                </p>
+            )}
 
             {/* vain jäsenet voivat luoda ryhmälle listoja */}
             {isMember && (
@@ -112,9 +109,11 @@ function GroupLists({ groupId, isMember, isAdmin }) {
 
             {/* tyhjä lista = ryhmällä ei ole vielä listoja */}
             {lists.length === 0 ? (
-                <p className="group-empty">
-                    Ryhmällä ei ole vielä yhteisiä elokuvalistoja.
-                </p>
+                !loading && !error && (
+                    <p className="group-empty">
+                        Ryhmällä ei ole vielä yhteisiä elokuvalistoja.
+                    </p>
+                )
             ) : (
                 <ul className="group-movie-lists">
                     {lists.map((list) => {

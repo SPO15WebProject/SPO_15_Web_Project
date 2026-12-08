@@ -1,5 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { useLayoutEffect } from 'react'
+import { useBrowseScroll } from '../../hooks/useMovieBrowse'
 import useMovies from '../../hooks/Usemovies'
 import GroupHeader from './GroupHeader'
 import GroupContent from './GroupContent'
@@ -21,11 +23,18 @@ function GroupPage() {
         ? group
         : null
 
-    if (error) {
+    // avataan ryhmä sivun alusta tietojen latautuessa
+    useLayoutEffect(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    }, [groupId])
+
+    useBrowseScroll(Boolean(currentGroup))
+
+    if (error && !currentGroup) {
         return <p role="alert">Ryhmän tietoja ei löytynyt</p>
     }
 
-    if (loading || !currentGroup) {
+    if (!currentGroup) {
         return <p role="status">Ladataan ryhmän tietoja...</p>
     }
 
@@ -37,7 +46,12 @@ function GroupPage() {
     const isAdmin = currentMember?.isadmin === true
 
     return (
-        <section className="group-page">
+        <section className="group-page" aria-busy={loading}>
+            {error && (
+                <p role="alert">
+                    Ryhmän päivittäminen epäonnistui. Näytetään aiemmin haetut tiedot.
+                </p>
+            )}
             <nav className="group-navigation" aria-label="Ryhmäsivun navigointi">
                 <Link to="/profile/groups" className="group-action">Omat ryhmät</Link>
                 <Link to="/groups" className="group-action">Takaisin ryhmäselaukseen</Link>
