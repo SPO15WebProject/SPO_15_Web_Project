@@ -49,6 +49,64 @@ function Icon({ name, size = 22, className, strokeWidth = 1.8 }) {
         <circle cx="11" cy="11" r="7" />
         <path d="M20 20l-3.5-3.5" />
       </>
+    ),
+    logo: (
+      <>
+        {/* Filminauhan yläreuna ja rei'itys */}
+        <path
+          d="M98.6 21.5H226.5V34.5H112.1
+             A59 59 0 0 0 98.6 21.5Z
+             M119 24h8v8h-8Z
+             M136 24h8v8h-8Z
+             M153 24h8v8h-8Z
+             M174 24h8v8h-8Z
+             M191 24h8v8h-8Z
+             M208 24h8v8h-8Z"
+          fill="#ffffff"
+          fillRule="evenodd"
+        />
+
+        {/* Filminauhan alareuna ja rei'itys */}
+        <path
+          d="M112.1 105.5H226.5V118.5H98.6
+             A59 59 0 0 0 112.1 105.5Z
+             M119 108h8v8h-8Z
+             M136 108h8v8h-8Z
+             M153 108h8v8h-8Z
+             M174 108h8v8h-8Z
+             M191 108h8v8h-8Z
+             M208 108h8v8h-8Z"
+          fill="#ffffff"
+          fillRule="evenodd"
+        />
+
+        {/* Filminauhan pääty ja filmiruutujen väliviiva */}
+        <path d="M213.5 34.5H226.5V105.5H213.5Z" fill="#ffffff" />
+        <path d="M146.5 34.5H151.5V105.5H146.5Z" fill="#ffffff" />
+
+        {/* Projektorin linssi */}
+        <g fill="#ffffff" transform="translate(65 70)">
+          <path d="M3 -49A49 49 0 0 1 43 -23L-10 -23Z" />
+          <path d="M3 -49A49 49 0 0 1 43 -23L-10 -23Z" transform="rotate(60)" />
+          <path d="M3 -49A49 49 0 0 1 43 -23L-10 -23Z" transform="rotate(120)" />
+          <path d="M3 -49A49 49 0 0 1 43 -23L-10 -23Z" transform="rotate(180)" />
+          <path d="M3 -49A49 49 0 0 1 43 -23L-10 -23Z" transform="rotate(240)" />
+          <path d="M3 -49A49 49 0 0 1 43 -23L-10 -23Z" transform="rotate(300)" />
+        </g>
+
+        {/* Projektori-nimi */}
+        <text
+          x="243"
+          y="82"
+          fontFamily="Helvetica Neue, Segoe UI, sans-serif"
+          fontSize="36"
+          fontWeight="300"
+          letterSpacing="4"
+          fill="#ffffff"
+        >
+          Projektori
+        </text>
+      </>
     )
   }
 
@@ -56,10 +114,10 @@ function Icon({ name, size = 22, className, strokeWidth = 1.8 }) {
     <svg
       className={className}
       width={size}
-      height={size}
-      viewBox="0 0 24 24"
+      height={name === "logo" ? size * 140 / 480 : size}
+      viewBox={name === "logo" ? "0 0 480 140" : "0 0 24 24"}
       fill="none"
-      stroke="currentColor"
+      stroke={name === "logo" ? "none" : "currentColor"}
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"

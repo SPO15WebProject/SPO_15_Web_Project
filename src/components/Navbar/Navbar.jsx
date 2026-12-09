@@ -15,8 +15,8 @@ function Navbar() {
 
   return (
     <header className="navbar">
-      <NavLink to="/" className="navbar-brand">
-        SPO_15
+      <NavLink to="/" className="navbar-brand" aria-label="Etusivu">
+        <Icon name="logo" size={165} />
       </NavLink>
 
       <div className="navbar-search">

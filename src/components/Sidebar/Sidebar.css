@@ -26,10 +26,14 @@
   color: var(--text-secondary-color);
 }
 
-.sidebar-link:hover,
-.sidebar-link.active {
+.sidebar-link:hover {
   background-color: var(--surface-hover-color);
   color: var(--text-color);
+}
+
+.sidebar-link.active {
+  background-color: var(--surface-hover-color);
+  color: var(--accent-color);
 }
 
 .sidebar-divider {
