@@ -24,13 +24,9 @@ function Sidebar() {
 
         {user && (
           <NavLink to="/groups" end className="sidebar-link" title="Selaa ryhmiä" aria-label="Selaa ryhmiä">
-            <Icon name="search" />
+            <Icon name="group" />
           </NavLink>
         )}
-
-        <NavLink to="/groups/new" className="sidebar-link" title="Luo ryhmä" aria-label="Luo ryhmä">
-          <Icon name="group" />
-        </NavLink>
 
         <NavLink to="/profile"
         className="sidebar-link"
