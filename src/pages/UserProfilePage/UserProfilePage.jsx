@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import Icon from "../../components/Icon/Icon";
 import "./UserProfilePage.css";
 
 function UserProfilePage() {
@@ -133,18 +134,29 @@ function UserProfilePage() {
     }
 
     return (
-        <div className="profile-page">
+        <div className="user-profile-page">
 
-            <h1 className="profile-username">
-                {profileUser.nickname}
-            </h1>
+            <h2>Käyttäjän profiili</h2>
 
+            <div className="profile-header">
+                <div className="profile-avatar">
+                    <Icon name="user" size={38} />
+                </div>
+
+                <div className="profile-info">
+                    <h3>{profileUser.nickname}</h3>
+                    <p>Projektorin jäsen</p>
+                </div>
+            </div>
 
             <div className="profile-content">
 
                 <div className="profile-reviews">
 
-                    <h3>Käyttäjän arvostelut</h3>
+                    <h3>
+                        <Icon name="film" />
+                        Arvostelut
+                    </h3>
 
                     {reviews.length === 0 ? (
                         <p>Ei arvosteluja.</p>
@@ -152,15 +164,17 @@ function UserProfilePage() {
                         reviews.map((review) => (
                             <div
                                 key={review.id}
-                                className="review-card"
+                                className="profile-review-card"
                             >
-                                <Link to={`/movies/${review.movieId ?? review.movieid}`}>
-                                    Elokuva #{review.movieId ?? review.movieid}
-                                </Link>
+                                <div className="profile-review-header">
+                                    <Link to={`/movies/${review.movieId ?? review.movieid}`}>
+                                        Elokuva #{review.movieId ?? review.movieid}
+                                    </Link>
 
-                                <p>
-                                    <strong>{review.stars}/10</strong>
-                                </p>
+                                    <strong className="profile-rating">
+                                        {review.stars}/10
+                                    </strong>
+                                </div>
 
                                 {review.text && <p>{review.text}</p>}
                             </div>
@@ -173,7 +187,10 @@ function UserProfilePage() {
 
                     <div className="profile-groups">
 
-                        <h3>Käyttäjän ryhmät</h3>
+                        <h3>
+                            <Icon name="group" />
+                            Ryhmät
+                        </h3>
 
                         {groups.length === 0 ? (
                             <p>Ei ryhmiä.</p>
@@ -181,8 +198,9 @@ function UserProfilePage() {
                             groups.map((group) => (
                                 <div
                                     key={group.groupid}
-                                    className="group-card"
+                                    className="profile-group-card"
                                 >
+                                    <Icon name="group" />
                                     {group.groupname}
                                 </div>
                             ))
@@ -192,7 +210,10 @@ function UserProfilePage() {
 
                     <div className="profile-lists">
 
-                        <h3>Käyttäjän listat</h3>
+                        <h3>
+                            <Icon name="film" />
+                            Elokuvalistat
+                        </h3>
 
                         {lists.length === 0 ? (
                             <p>Ei listoja.</p>
@@ -201,8 +222,9 @@ function UserProfilePage() {
                                 <Link
                                     key={list.listid}
                                     to={`/lists/${list.listid}`}
-                                    className="list-card"
+                                    className="profile-list-card"
                                 >
+                                    <Icon name="film" />
                                     {list.listname}
                                 </Link>
                             ))

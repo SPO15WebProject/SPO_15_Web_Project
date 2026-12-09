@@ -1,44 +1,165 @@
-.profile-page {
-    max-width: 1200px;
+.user-profile-page {
+    max-width: 850px;
     margin: 0 auto;
     padding: 2rem;
+    text-align: left;
+    box-sizing: border-box;
 }
 
-.profile-username {
-    font-size: 1.5rem;
-    margin-bottom: 2rem;
+.user-profile-page h2 {
+    margin: 0 0 1rem;
     text-align: left;
 }
 
-.profile-content {
+.user-profile-page .profile-header {
     display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    background-color: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-large);
+}
+
+.user-profile-page .profile-avatar {
+    display: flex;
+    align-items: center;
     justify-content: center;
-    gap: 4rem;
+    flex-shrink: 0;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: var(--surface-hover-color);
+    color: var(--text-color);
 }
 
-.profile-reviews,
-.profile-groups,
-.profile-lists {
-    width: 320px;
+.user-profile-page .profile-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: left;
 }
 
-.review-card,
-.group-card,
-.list-card {
-    display: block;
-    background: #1f1f25;
-    border: 1px solid #444;
-    border-radius: 12px;
+.user-profile-page .profile-info h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.25rem;
+    text-align: left;
+}
+
+.user-profile-page .profile-info p {
+    margin: 0;
+    color: var(--text-secondary-color);
+    text-align: left;
+}
+
+.user-profile-page .profile-content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.user-profile-page .profile-content > div {
+    min-width: 0;
+}
+
+.user-profile-page .profile-reviews,
+.user-profile-page .profile-groups,
+.user-profile-page .profile-lists {
+    min-width: 0;
+    margin-bottom: 1.5rem;
+}
+
+.user-profile-page .profile-content h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+    text-align: left;
+}
+
+.user-profile-page .profile-content h3 svg {
+    color: var(--accent-color);
+}
+
+.user-profile-page .profile-review-card,
+.user-profile-page .profile-group-card,
+.user-profile-page .profile-list-card {
+    background-color: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-large);
     padding: 1rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
+    color: var(--text-color);
     text-decoration: none;
-    color: white;
-    transition: all 0.2s ease;
+    overflow-wrap: anywhere;
 }
 
-.review-card:hover,
-.group-card:hover,
-.list-card:hover {
-    background: #292932;
-    border-color: #777;
+.user-profile-page .profile-review-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.user-profile-page .profile-review-header a {
+    color: var(--text-color);
+    text-decoration: none;
+    min-width: 0;
+}
+
+.user-profile-page .profile-review-header a:hover {
+    color: var(--accent-color);
+}
+
+.user-profile-page .profile-rating {
+    color: var(--accent-color);
+    flex-shrink: 0;
+}
+
+.user-profile-page .profile-review-card p {
+    margin: 0.75rem 0 0;
+    text-align: left;
+    color: var(--text-secondary-color);
+}
+
+.user-profile-page .profile-group-card,
+.user-profile-page .profile-list-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.user-profile-page .profile-group-card svg,
+.user-profile-page .profile-list-card svg {
+    color: var(--accent-color);
+    flex-shrink: 0;
+}
+
+.user-profile-page .profile-list-card {
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.user-profile-page .profile-list-card:hover {
+    background-color: var(--surface-hover-color);
+    border-color: var(--accent-color);
+}
+
+@media (max-width: 768px) {
+    .user-profile-page {
+        padding: 1rem;
+    }
+
+    .user-profile-page .profile-header {
+        padding: 1rem;
+    }
+
+    .user-profile-page .profile-avatar {
+        width: 60px;
+        height: 60px;
+    }
+
+    .user-profile-page .profile-content {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
 }
