@@ -13,10 +13,10 @@ function ProfilePage() {
     };
 
     return (
-        <div className="profile-page">
+        <div className="own-profile-page">
             <div className="profile-card">
 
-                <h2>Profiili</h2>
+                <h2>Oma profiili</h2>
 
                 {loading ? (
                     <p>Ladataan profiilia...</p>
@@ -27,18 +27,15 @@ function ProfilePage() {
                 ) : (
                     <>
                         <section className="profile-section">
-                            <h3>Tilin tiedot</h3>
+                            <div className="profile-header">
+                                <div className="profile-avatar">
+                                    <Icon name="user" size={38} />
+                                </div>
 
-                            <div className="profile-info">
-                                <p>
-                                    <strong>Nimimerkki:</strong>{" "}
-                                    {user?.nickname}
-                                </p>
-
-                                <p>
-                                    <strong>Sähköposti:</strong>{" "}
-                                    {user?.email}
-                                </p>
+                                <div className="profile-info">
+                                    <h3>{user?.nickname}</h3>
+                                    <p>{user?.email}</p>
+                                </div>
                             </div>
                         </section>
 
@@ -50,6 +47,7 @@ function ProfilePage() {
                                     className="profile-action-btn"
                                     onClick={() => navigate("/profile/reviews")}
                                 >
+                                    <Icon name="film" size={32} />
                                     Omat arvostelut
                                 </button>
 
@@ -57,6 +55,7 @@ function ProfilePage() {
                                     className="profile-action-btn"
                                     onClick={() => navigate("/profile/groups")}
                                 >
+                                    <Icon name="group" size={32} />
                                     Omat ryhmät
                                 </button>
 
@@ -64,6 +63,7 @@ function ProfilePage() {
                                     className="profile-action-btn"
                                     onClick={() => navigate("/mylists")}
                                 >
+                                    <Icon name="film" size={32} />
                                     Omat listat
                                 </button>
                             </div>

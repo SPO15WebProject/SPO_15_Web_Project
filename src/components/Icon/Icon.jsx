@@ -18,11 +18,11 @@ function Icon({ name, size = 22, className, strokeWidth = 1.8 }) {
         <path d="M15 7h6v6" />
       </>
     ),
-    group: (
+     group: (
       <>
-        <circle cx="9" cy="8" r="3" />
-        <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6" />
-        <path d="M17 15h6M20 12v6" />
+        <circle cx="8" cy="7" r="3.5" />
+        <circle cx="18" cy="8" r="3" />
+        <path d="M2 21v-2a6 6 0 0 1 12 0v2M17 14a5 5 0 0 1 6 5v2" />
       </>
     ),
     list: (
