@@ -73,17 +73,7 @@
   margin-top: 1rem;
 }
 
-.profile-action-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 1rem 1.5rem;
-  border: none;
-  border-radius: 10px;
-  background-color: #2a2a2a;
-  color: #fff;
-  cursor: pointer;
+
 .own-profile-page .profile-action-btn {
   display: flex;
   flex-direction: column;
