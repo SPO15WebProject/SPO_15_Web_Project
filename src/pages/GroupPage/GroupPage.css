@@ -220,6 +220,16 @@
     outline-offset: 3px;
 }
 
+.group-members .group-member-link {
+    color: var(--text-color);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.group-members .group-member-link:hover {
+    color: var(--accent-color);
+}
+
 .group-members .group-member-role {
     color: var(--accent-color);
     font-weight: 600;

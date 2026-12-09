@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import RemoveMemberButton from './RemoveMemberButton'
 import PromoteMemberButton from './PromoteMemberButton'
 
@@ -31,7 +32,12 @@ function GroupSidebar({ group, isAdmin, userId, onRemove }) {
                             </span>
 
                             <div>
-                                <span>{member.nickname}</span>
+                                <Link
+                                    to={`/users/${member.userid}`}
+                                    className="group-member-link"
+                                >
+                                    {member.nickname}
+                                </Link>
 
                                 {/* admin merkintä tulee backendistä */}
                                 {member.isadmin && (
