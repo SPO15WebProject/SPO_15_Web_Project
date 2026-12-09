@@ -39,12 +39,17 @@
 
 .profile-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 1.5rem;
   margin-top: 1rem;
 }
 
 .profile-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   padding: 1rem 1.5rem;
   border: none;
   border-radius: 10px;
@@ -57,4 +62,19 @@
 
 .profile-action-btn:hover {
   background-color: #3a3a3a;
+}
+
+@media (max-width: 600px) {
+  .profile-page {
+    padding: 0.75rem;
+  }
+
+  .profile-card {
+    padding: 1.25rem;
+  }
+
+  .profile-actions {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
 }

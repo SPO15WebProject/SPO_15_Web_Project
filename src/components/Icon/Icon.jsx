@@ -25,6 +25,12 @@ function Icon({ name, size = 22, className, strokeWidth = 1.8 }) {
         <path d="M17 15h6M20 12v6" />
       </>
     ),
+    list: (
+      <>
+        <path d="M8 6h13M8 12h13M8 18h13" />
+        <path d="M3 6h.01M3 12h.01M3 18h.01" />
+      </>
+    ),
     user: (
       <>
         <circle cx="12" cy="8" r="4" />
