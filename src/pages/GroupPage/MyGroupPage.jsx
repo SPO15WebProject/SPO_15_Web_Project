@@ -1,9 +1,9 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useLayoutEffect } from 'react'
 import { useBrowseScroll } from '../../hooks/useMovieBrowse'
-import GroupCard from './GroupCard'
+import GroupCard from '../../components/Groups/GroupCard'
 import useMovies from '../../hooks/Usemovies'
-import './GroupPage.css'
+import '../../components/Groups/Groups.css'
 
 function MyGroupsPage() {
     const navigate = useNavigate()
