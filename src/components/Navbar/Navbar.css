@@ -1,4 +1,6 @@
 .navbar {
+  --logo-offset-y: 4px;
+
   position: sticky;
   top: 0;
   z-index: 100;
@@ -14,28 +16,68 @@
 }
 
 .navbar-brand {
+  flex-shrink: 0;
   font-size: 22px;
   font-weight: 700;
   color: var(--text-color);
   white-space: nowrap;
-  justify-self: start;
+  transform: translateY(var(--logo-offset-y));
 }
 
 .navbar-brand:hover {
   color: var(--text-color);
 }
 
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  justify-self: start;
+}
+
+.navbar-browse,
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.navbar-browse {
+  flex-shrink: 0;
+}
+
+.navbar-actions {
+  flex-shrink: 0;
+  justify-self: end;
+}
+
 .navbar-search {
   min-width: 0;
 }
 
-.navbar-actions {
+/* Navigointipainikkeet */
+.navbar-link {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 12px;
-  min-width: 0;
+  gap: 6px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--text-secondary-color);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.navbar-link:hover {
+  background-color: var(--surface-hover-color);
+  color: var(--text-color);
+}
+
+.navbar-link.active {
+  background-color: var(--surface-hover-color);
+  color: var(--accent-color);
 }
 
 .navbar-user {
@@ -43,25 +85,26 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--text-color);
   font-size: 14px;
 }
 
+.navbar-user:hover {
+  background-color: var(--surface-hover-color);
+}
+
+.navbar-user.active {
+  color: var(--accent-color);
+}
+
 .navbar-user span {
+  max-width: 140px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.navbar-logout {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  background-color: transparent;
-  border: none;
-  color: var(--text-secondary-color);
 }
 
 .navbar-login,
@@ -71,6 +114,7 @@
 }
 
 .navbar-login {
+  padding: 0 10px;
   color: var(--text-secondary-color);
 }
 
@@ -86,32 +130,75 @@
   color: var(--text-color);
 }
 
+@media (max-width: 1100px) {
+  .navbar-link-label,
+  .navbar-user span {
+    display: none;
+  }
+
+  .navbar-link,
+  .navbar-user {
+    justify-content: center;
+    width: 40px;
+    padding: 0;
+  }
+}
+
 /* Tabletit */
 @media (max-width: 900px) {
   .navbar {
-    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 12px;
   }
 
-  .navbar-user span {
+  .navbar-left {
+    gap: 12px;
+  }
+
+  .navbar-logo {
+    width: 130px;
+    height: auto;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .navbar:has(.search-bar.is-open) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .navbar:has(.search-bar.is-open) .navbar-left,
+  .navbar:has(.search-bar.is-open) .navbar-actions {
     display: none;
   }
 }
 
-/* Puhelimet */
 @media (max-width: 600px) {
   .navbar {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 2px;
     padding: 8px 12px;
   }
 
-  .navbar-brand {
-    font-size: 20px;
+  .navbar-left,
+  .navbar-browse,
+  .navbar-actions {
+    display: contents;
   }
 
-  .navbar-actions {
-    gap: 8px;
+  .navbar-logo {
+    width: 100px;
+  }
+
+  .navbar-link,
+  .navbar-user {
+    width: 32px;
+    height: 36px;
+  }
+
+  .navbar-search {
+    order: 1;
+    flex: 1 1 100%;
   }
 
   .navbar-login,

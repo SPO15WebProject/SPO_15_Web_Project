@@ -1,45 +1,50 @@
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import SearchBar from '../SearchBar/SearchBar'
 import Icon from '../Icon/Icon'
 import { useAuth } from '../../context/AuthContext'
 import './Navbar.css'
 
-function Navbar() {
-  const { user, loading, logout } = useAuth()
-  const navigate = useNavigate()
+function NavButton({ to, icon, label, end = false }) {
+  return (
+    <NavLink to={to} end={end} className="navbar-link" title={label} aria-label={label}>
+      <Icon name={icon} size={22} />
+      <span className="navbar-link-label">{label}</span>
+    </NavLink>
+  )
+}
 
-  const handleLogout = async () => {
-    await logout()
-    navigate('/')
-  }
+function Navbar() {
+  const { user, loading } = useAuth()
 
   return (
     <header className="navbar">
-      <NavLink to="/" className="navbar-brand" aria-label="Etusivu">
-        <Icon name="logo" size={165} />
-      </NavLink>
+      <div className="navbar-left">
+        <NavLink to="/" className="navbar-brand" aria-label="Etusivu">
+          <Icon name="logo" size={165} className="navbar-logo" />
+        </NavLink>
+
+        <nav className="navbar-browse" aria-label="Elokuvien selaus">
+          <NavButton to="/popular" icon="film" label="Suositut" />
+          <NavButton to="/trending" icon="trending" label="Trendaavat" />
+        </nav>
+      </div>
 
       <div className="navbar-search">
         <SearchBar />
       </div>
 
-      <div className="navbar-actions">
+      <nav className="navbar-actions" aria-label="Käyttäjän navigointi">
         {!loading && (
           user ? (
             <>
-              <NavLink to="/profile" className="navbar-user" aria-label="Profiili">
+              <NavButton to="/groups" end icon="search" label="Selaa ryhmiä" />
+              <NavButton to="/profile/groups" icon="group" label="Omat ryhmät" />
+              <NavButton to="/mylists" icon="list" label="Omat listat" />
+
+              <NavLink to="/profile" className="navbar-user" title="Profiili" aria-label="Profiili">
                 <Icon name="user" />
                 <span>{user.nickname}</span>
               </NavLink>
-
-              <button
-                className="navbar-logout"
-                onClick={handleLogout}
-                title="Kirjaudu ulos"
-                aria-label="Kirjaudu ulos"
-              >
-                <Icon name="logout" size={20} />
-              </button>
             </>
           ) : (
             <>
@@ -53,7 +58,7 @@ function Navbar() {
             </>
           )
         )}
-      </div>
+      </nav>
     </header>
   )
 }

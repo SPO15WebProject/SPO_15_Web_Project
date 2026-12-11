@@ -281,26 +281,15 @@
   font-size: 13px;
 }
 
-/* Puhelimet */
+/* Puhelimet: haku on omalla rivillään ja täyttää koko leveyden myös suljettuna */
 @media (max-width: 600px) {
   .search-bar {
-    width: 76px;
+    width: 100%;
   }
 
   .search-trigger {
-    gap: 6px;
-    padding: 0 10px;
-  }
-
-  .search-bar.is-open {
-    position: absolute;
-    top: 50%;
-    left: 12px;
-    right: 12px;
-    z-index: 1;
-    width: auto;
-    margin: 0;
-    transform: translateY(-50%);
+    gap: 8px;
+    padding: 0 12px;
   }
 
   .search-form input,

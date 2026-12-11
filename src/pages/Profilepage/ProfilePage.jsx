@@ -4,8 +4,13 @@ import Icon from "../../components/Icon/Icon";
 import "./ProfilePage.css";
 
 function ProfilePage() {
-    const { user, loading } = useAuth();
+    const { user, loading, logout } = useAuth();
     const navigate = useNavigate();
+
+    const handleLogout = async () => {
+        await logout();
+        navigate("/");
+    };
 
     return (
         <div className="own-profile-page">
@@ -60,6 +65,28 @@ function ProfilePage() {
                                 >
                                     <Icon name="film" size={32} />
                                     Omat listat
+                                </button>
+                            </div>
+                        </section>
+
+                        <section className="profile-section">
+                            <h3>Tili</h3>
+
+                            <div className="profile-actions">
+                                <button
+                                    className="profile-action-btn"
+                                    onClick={() => navigate("/account")}
+                                >
+                                    <Icon name="settings" size={20} />
+                                    Asetukset
+                                </button>
+
+                                <button
+                                    className="profile-action-btn"
+                                    onClick={handleLogout}
+                                >
+                                    <Icon name="logout" size={20} />
+                                    Kirjaudu ulos
                                 </button>
                             </div>
                         </section>

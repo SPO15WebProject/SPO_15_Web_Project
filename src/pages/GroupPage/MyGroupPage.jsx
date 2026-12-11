@@ -46,9 +46,15 @@ function MyGroupsPage() {
             <header className="group-page-header">
                 <h1>Omat ryhmät</h1>
 
-                <Link to="/groups/new" className="group-action">
-                    Luo ryhmä
-                </Link>
+                <div className="group-page-actions">
+                    <Link to="/groups" className="group-action">
+                        Selaa ryhmiä
+                    </Link>
+
+                    <Link to="/groups/new" className="group-action">
+                        Luo ryhmä
+                    </Link>
+                </div>
             </header>
 
             {groups.length === 0 ? (
