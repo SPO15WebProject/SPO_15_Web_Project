@@ -1,74 +1,56 @@
 .account-page {
   min-height: calc(100vh - 70px);
-
   display: flex;
   justify-content: center;
   align-items: center;
-
   padding: 40px 20px;
-
-  background: #111;
+  background: transparent;
 }
 
 .account-card {
   width: 100%;
   max-width: 600px;
-
+  box-sizing: border-box;
   padding: 40px;
-
-  background: #1b1b1b;
-
-  border-radius: 24px;
-
-  box-shadow:
-    0 15px 40px rgba(0, 0, 0, 0.35);
-
-  color: white;
+  background: var(--surface-color);
+  border: 1px solid gold;
+  border-radius: var(--radius-large);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+  color: var(--text-color);
 }
 
 .account-card h1 {
   text-align: center;
-
   margin-bottom: 30px;
-
   font-size: 2rem;
-
   font-weight: 700;
+  color: var(--text-color);
 }
 
 .avatar {
   width: 90px;
   height: 90px;
-
   margin: 0 auto 20px;
-
   border-radius: 50%;
-
-  background: #e50914;
-
+  background: var(--surface-hover-color);
   display: flex;
   justify-content: center;
   align-items: center;
-
   font-size: 2.5rem;
   font-weight: bold;
-
-  color: white;
+  color: var(--text-color);
 }
 
 .user-info {
   text-align: center;
-
   margin-bottom: 35px;
-
   padding-bottom: 25px;
-
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .user-info p {
   margin: 10px 0;
-  color: #d4d4d4;
+  color: white;
 }
 
 .account-section {
@@ -77,86 +59,81 @@
 
 .account-btn {
   width: 100%;
-
   padding: 14px 20px;
-
-  margin-bottom: 12px;
-
-  border: none;
-
+  margin-bottom: 30px;
+  border: 1px solid white;
   border-radius: 12px;
-
-  background: #272727;
-
+  background: var(--surface-color);
   color: white;
-
   font-size: 1rem;
-
   cursor: pointer;
-
   transition: all 0.2s ease;
 }
 
 .account-btn:hover {
-  background: #353535;
-
+  background: var(--surface-hover-color);
+  border-color: white;
+  color: gold;
   transform: translateY(-2px);
+}
+
+.change-password-btn {
+  margin-top: 10px;
 }
 
 .delete-btn {
   width: 100%;
-
   padding: 12px;
-
   margin-top: 20px;
-
-  border: 1px solid #666;
-
+  border: 1px solid white;
   border-radius: 10px;
-
   background: transparent;
-
-  color: #c0c0c0;
-
+  color: white;
   cursor: pointer;
-
-  transition: 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .delete-btn:hover {
-  border-color: #d32f2f;
+  border-color: gold;
   color: #ff6b6b;
   background: rgba(211, 47, 47, 0.12);
 }
 
 .account-input {
   width: 100%;
-
   box-sizing: border-box;
-
   padding: 12px;
-
-  margin-bottom: 12px;
-
-  border: 1px solid #333;
-
+  margin-bottom: 10px;
+  border: 1px solid rgb(107, 107, 107);
   border-radius: 10px;
-
-  background: #252525;
-
+  background: var(--surface-color);
   color: white;
-
   font-size: 1rem;
 }
 
+.account-input::placeholder {
+  color: var(--text-secondary-color);
+  opacity: 1;
+}
+
+.account-input:hover,
 .account-input:focus {
   outline: none;
-
-  border-color: white;
+  border-color: rgb(98, 96, 96);
 }
 
 .message {
   margin-top: 20px;
   text-align: center;
-  color: #d1d5db;
-} 
+  color: var(--text-secondary-color);
+}
+
+@media (max-width: 768px) {
+  .account-page {
+    padding: 1rem;
+  }
+
+  .account-card {
+    padding: 1.5rem;
+  }
+}
