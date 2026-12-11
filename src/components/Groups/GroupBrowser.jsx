@@ -2,7 +2,7 @@ import { useLayoutEffect, useState } from 'react'
 import { useBrowseScroll } from '../../hooks/useMovieBrowse'
 import { Link } from 'react-router-dom'
 import useMovies from '../../hooks/Usemovies'
-import GroupCard from '../GroupPage/GroupCard'
+import GroupCard from './GroupCard'
 
 function GroupBrowser() {
     const [search, setSearch] = useState('')

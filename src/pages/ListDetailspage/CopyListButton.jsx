@@ -21,7 +21,7 @@ function CopyListLinkButton({ listId }) {
 
     return (
         <div>
-            <button type="button" onClick={handleCopy}>
+            <button type="button" className="copy-link-btn" onClick={handleCopy}>
                 Kopioi linkki
             </button>
             {message && <p role="status">{message}</p>}

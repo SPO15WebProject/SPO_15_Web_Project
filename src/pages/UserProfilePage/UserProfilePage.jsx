@@ -1,17 +1,20 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import Icon from "../../components/Icon/Icon";
 import "./UserProfilePage.css";
 
 function UserProfilePage() {
     const { user, loading: authLoading } = useAuth();
     const { userId } = useParams();
+    const navigate = useNavigate();
 
     const [profileUser, setProfileUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [reviews, setReviews] = useState([]);
     const [groups, setGroups] = useState([]);
     const [lists, setLists] = useState([]);
+    const [movies, setMovies] = useState({});
 
     //Hakee käyttäjän
     useEffect(() => {
@@ -120,12 +123,55 @@ function UserProfilePage() {
 
     }, [userId]);
 
+    //Elokuvien hakeminen
+    useEffect(() => {
+        const controller = new AbortController();
+
+        const fetchMovies = async () => {
+            const movieMap = {};
+            const movieIds = [...new Set(
+                reviews.map((review) => review.movieId ?? review.movieid)
+            )];
+
+            await Promise.all(
+                movieIds.map(async (movieId) => {
+                    try {
+                        const response = await fetch(`/api/movies/${movieId}`, {
+                            signal: controller.signal,
+                        });
+
+                        if (!response.ok) {
+                            throw new Error("Elokuvan hakeminen epäonnistui");
+                        }
+
+                        const movie = await response.json();
+                        movieMap[movieId] = movie;
+
+                    } catch (error) {
+                        if (!controller.signal.aborted) {
+                            console.error("Elokuvan hakeminen epäonnistui:", error);
+                        }
+                    }
+                })
+            );
+
+            if (!controller.signal.aborted) {
+                setMovies(movieMap);
+            }
+        };
+
+        fetchMovies();
+
+        return () => controller.abort();
+
+    }, [reviews]);
+
     if (authLoading || loading) {
         return <p>Ladataan...</p>;
     }
 
     if (!user) {
-        return <p>Kirjaudu sisään nähdäksesi profiilin.</p>
+        return <p>Kirjaudu sisään nähdäksesi profiilin.</p>;
     }
 
     if (!profileUser) {
@@ -133,38 +179,80 @@ function UserProfilePage() {
     }
 
     return (
-        <div className="profile-page">
+        <div className="user-profile-page">
 
-            <h1 className="profile-username">
-                {profileUser.nickname}
-            </h1>
+            <button
+                type="button"
+                className="movie-back-button"
+                onClick={() => navigate(-1)}
+            >
+                ← Takaisin
+            </button>
 
+            <h2>Käyttäjän profiili</h2>
+
+            <div className="profile-header">
+                <div className="profile-avatar">
+                    <Icon name="user" size={38} />
+                </div>
+
+                <div className="profile-info">
+                    <h3>{profileUser.nickname}</h3>
+                    <p>Projektorin jäsen</p>
+                </div>
+            </div>
 
             <div className="profile-content">
 
                 <div className="profile-reviews">
 
-                    <h3>Käyttäjän arvostelut</h3>
+                    <h3>
+                        <Icon name="film" />
+                        Arvostelut
+                    </h3>
 
                     {reviews.length === 0 ? (
                         <p>Ei arvosteluja.</p>
                     ) : (
-                        reviews.map((review) => (
-                            <div
-                                key={review.id}
-                                className="review-card"
-                            >
-                                <Link to={`/movies/${review.movieId ?? review.movieid}`}>
-                                    Elokuva #{review.movieId ?? review.movieid}
-                                </Link>
+                        reviews.map((review) => {
+                            const movieId = review.movieId ?? review.movieid;
+                            const movie = movies[movieId];
 
-                                <p>
-                                    <strong>{review.stars}/10</strong>
-                                </p>
+                            return (
+                                <div
+                                    key={review.id}
+                                    className="profile-review-card"
+                                >
+                                    {movie?.poster_path && (
+                                        <Link
+                                            to={`/movies/${movieId}`}
+                                            className="profile-poster-link"
+                                        >
+                                            <img
+                                                src={`https://image.tmdb.org/t/p/w154${movie.poster_path}`}
+                                                alt={movie.title}
+                                                className="profile-review-poster"
+                                                loading="lazy"
+                                            />
+                                        </Link>
+                                    )}
 
-                                {review.text && <p>{review.text}</p>}
-                            </div>
-                        ))
+                                    <div className="profile-review-info">
+                                        <div className="profile-review-header">
+                                            <Link to={`/movies/${movieId}`}>
+                                                {movie?.title || `Elokuva #${movieId}`}
+                                            </Link>
+
+                                            <strong className="profile-rating">
+                                                {review.stars}/10
+                                            </strong>
+                                        </div>
+
+                                        {review.text && <p>{review.text}</p>}
+                                    </div>
+                                </div>
+                            );
+                        })
                     )}
 
                 </div>
@@ -173,7 +261,10 @@ function UserProfilePage() {
 
                     <div className="profile-groups">
 
-                        <h3>Käyttäjän ryhmät</h3>
+                        <h3>
+                            <Icon name="group" />
+                            Ryhmät
+                        </h3>
 
                         {groups.length === 0 ? (
                             <p>Ei ryhmiä.</p>
@@ -181,8 +272,9 @@ function UserProfilePage() {
                             groups.map((group) => (
                                 <div
                                     key={group.groupid}
-                                    className="group-card"
+                                    className="profile-group-card"
                                 >
+                                    <Icon name="group" />
                                     {group.groupname}
                                 </div>
                             ))
@@ -192,7 +284,10 @@ function UserProfilePage() {
 
                     <div className="profile-lists">
 
-                        <h3>Käyttäjän listat</h3>
+                        <h3>
+                            <Icon name="film" />
+                            Elokuvalistat
+                        </h3>
 
                         {lists.length === 0 ? (
                             <p>Ei listoja.</p>
@@ -201,8 +296,9 @@ function UserProfilePage() {
                                 <Link
                                     key={list.listid}
                                     to={`/lists/${list.listid}`}
-                                    className="list-card"
+                                    className="profile-list-card"
                                 >
+                                    <Icon name="film" />
                                     {list.listname}
                                 </Link>
                             ))

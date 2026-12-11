@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import GroupBrowser from './GroupBrowser'
-import '../GroupPage/GroupPage.css'
+import GroupBrowser from '../../components/Groups/GroupBrowser'
+import '../../components/Groups/Groups.css'
 
 function BrowseGroupsPage() {
     const { user, loading } = useAuth()

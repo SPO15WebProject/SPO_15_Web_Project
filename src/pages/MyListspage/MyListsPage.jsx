@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import Icon from "../../components/Icon/Icon";
 import "./MyListsPage.css";
 
 const MyListsPage = () => {
@@ -175,6 +176,8 @@ const MyListsPage = () => {
                             >
                                 Poista
                             </button>
+
+                            <Icon name="film" size={32} />
 
                             <h3>{list.listname}</h3>
 

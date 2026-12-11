@@ -97,7 +97,7 @@ export const deleteGroupById = async (groupId) => {
 
 export const findAllGroups = async () => {
     const result = await pool.query(
-        `SELECT g.groupId, g.groupName, g.groupDescription, g.inviteOnly,
+        `SELECT g.groupId, g.groupName, g.groupDescription, g.inviteOnly, g.bannerMovieId, g.bannerPath,
                 COUNT(gm.userId)::int AS memberCount
          FROM Groups g
          LEFT JOIN Group_members gm ON gm.groupId = g.groupId
@@ -134,3 +134,16 @@ export const findGroupsByUserId = async (userId) => {
     return result.rows;
 
 };
+
+export const updateGroupBannerById = async (groupId, movieId, bannerPath) => {
+    
+    const result = await pool.query(
+        `UPDATE Groups
+        SET bannerMovieId = $2, bannerPath = $3
+        WHERE groupId = $1
+        RETURNING groupId, bannerMovieId, bannerPath`,
+        [groupId, movieId, bannerPath]
+    );
+    return result.rows[0] ?? null;
+};
+

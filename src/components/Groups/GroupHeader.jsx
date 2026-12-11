@@ -1,16 +1,26 @@
-import Icon from '../../components/Icon/Icon'
+import GroupBanner from '../GroupBanner/GroupBanner'
 import LeaveGroupButton from './LeaveGroupButton'
 import JoinGroupButton from './JoinGroupButton'
+import GroupBannerSelector from '../GroupBanner/GroupBannerSelector'
 
 // group ja isMember saadaan sivulta propseina
-function GroupHeader({ group, isMember, userId, authLoading, onJoin }) {
+function GroupHeader({ group, isMember, isAdmin, userId, authLoading, onJoin, onBannerChange }) {
     const memberCount = group.members.length
 
     return (
         <>
-            {/* käytetään samaa tyyliä ja kuvaketta kuin ryhmäkorteissa */}
-            <div className="group-card-cover group-cover" aria-hidden="true">
-                <Icon name="film" size={96} />
+            {/* valintapainike bannerin päälle */}
+            <div className="group-banner-area">
+                <GroupBanner bannerPath={group.bannerpath} large />
+
+                {/* valinta näytetään vain ryhmän ylläpitäjälle */}
+                {!authLoading && isAdmin && (
+                    <GroupBannerSelector
+                        key={group.groupid}
+                        groupId={group.groupid}
+                        onSaved={onBannerChange}
+                    />
+                )}
             </div>
 
             <header className="group-details-header">

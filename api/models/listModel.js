@@ -52,7 +52,8 @@ export const findListsByUser = async (userId) => {
 export const findListsByGroup = async (groupId) => {
     const result = await pool.query(
         `SELECT l.listId, l.userId, u.nickname, l.listName, l.listDescription, l.groupId,
-                COUNT(le.movieId)::int AS movieCount
+                COUNT(le.movieId)::int AS movieCount,
+                MIN(le.movieId) AS coverMovieId
          FROM Lists l
          LEFT JOIN Users u ON u.userId = l.userId
          LEFT JOIN ListEntries le ON le.listId = l.listId

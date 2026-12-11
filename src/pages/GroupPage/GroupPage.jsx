@@ -3,10 +3,10 @@ import { useAuth } from '../../context/AuthContext'
 import { useLayoutEffect } from 'react'
 import { useBrowseScroll } from '../../hooks/useMovieBrowse'
 import useMovies from '../../hooks/Usemovies'
-import GroupHeader from './GroupHeader'
-import GroupContent from './GroupContent'
-import GroupSidebar from './GroupSidebar'
-import './GroupPage.css'
+import GroupHeader from '../../components/Groups/GroupHeader'
+import GroupContent from '../../components/Groups/GroupContent'
+import GroupSidebar from '../../components/Groups/GroupSidebar'
+import '../../components/Groups/Groups.css'
 
 function GroupPage() {
     const { groupId } = useParams()
@@ -61,9 +61,11 @@ function GroupPage() {
             <GroupHeader
                 group={currentGroup}
                 isMember={isMember}
+                isAdmin={isAdmin}
                 userId={user?.userid}
                 authLoading={authLoading}
                 onJoin={refetch}
+                onBannerChange={refetch}
             />
 
             <div className="group-layout">
