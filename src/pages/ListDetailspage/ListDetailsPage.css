@@ -10,7 +10,7 @@
 }
 
 .list-details-container p {
-  color: #b0b0b0;
+  color: white;
   margin-bottom: 2rem;
 }
 
@@ -40,16 +40,15 @@
 
 .remove-movie-btn {
   margin-left: auto;
-
   background-color: #141313;
-  color: white;
-
   border: none;
   border-radius: 8px;
-
   padding: 0.5rem 1rem;
-
   cursor: pointer;
+}
+
+.remove-movie-btn:hover {
+  color: gold;
 }
 
 .movie-list-item img {
@@ -57,11 +56,28 @@
   border-radius: 6px;
 }
 
-.movie-info h3 {
-  margin: 0;
+.movie-info h3:hover {
+  color: gold;
 }
 
 .movie-info p {
   margin-top: 0.25rem;
   color: #aaa;
+}
+
+.copy-link-btn {
+  background-color: #141313;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  display: block;
+  margin-left: auto;
+  margin-bottom: 2rem;
+}
+
+.copy-link-btn:hover {
+  color: gold;
 }

@@ -75,7 +75,7 @@
   display: block;
   margin-top: 0.25rem;
   font-size: 0.85rem;
-  color: #a1a1aa;
+  color: gold;
 }
 
 
@@ -84,6 +84,7 @@
   border-radius: 6px;
   background-color: #323232;
   border: 1px solid rgba(255, 255, 255, 0.1);
+  color: gold;
   font-size: 0.95rem;
   font-weight: 600;
   white-space: nowrap;
@@ -134,7 +135,7 @@
 }
 
 .edit-review-btn:hover {
-  background-color: gold;
+  color: gold;
 }
 
 .review-action-buttons {
@@ -198,13 +199,13 @@
 
 .review-movie-meta a:hover {
   text-decoration: underline;
+  color: gold;
 }
 
-.my-review-stars {
-  font-weight: bold;
-  font-size: 1.1rem;
+.save-review-btn:hover {
+  color: gold;
 }
 
-.review-movie-meta a:hover {
+.cancel-review-btn:hover {
   color: gold;
 }
