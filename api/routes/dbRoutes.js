@@ -21,7 +21,8 @@ import {
     getGroupById,
     getAllGroups,
     getMyGroups,
-    getGroupsByUser
+    getGroupsByUser,
+    updateGroupBanner
 } from "../controllers/groupController.js";
 import {
     createGroupMessage,
@@ -72,6 +73,7 @@ router.post('/CreateGroup', authMiddleware, createGroup)
 router.post('/AddGroupMember', authMiddleware, addGroupMember)
 router.delete('/RemoveGroupMember', authMiddleware, removeGroupMember)
 router.patch('/PromoteGroupMember', authMiddleware, promoteGroupMember)
+router.patch('/UpdateGroupBanner/:groupId', authMiddleware, updateGroupBanner)
 router.delete('/DeleteGroup/:groupId', authMiddleware, deleteGroup)
 router.get('/GetGroupById/:groupId', getGroupById)
 router.get('/GetAllGroups', getAllGroups)

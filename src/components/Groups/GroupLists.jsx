@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import Icon from '../../components/Icon/Icon'
+import GroupListPoster from './GroupListPoster'
 import { useAuth } from '../../context/AuthContext'
 import useMovies from '../../hooks/Usemovies'
 
@@ -80,31 +80,6 @@ function GroupLists({ groupId, isMember, isAdmin }) {
                 </p>
             )}
 
-            {/* vain jäsenet voivat luoda ryhmälle listoja */}
-            {isMember && (
-                <form className="group-panel group-list-form" onSubmit={handleCreateList}>
-                    <h3>Luo uusi ryhmän lista</h3>
-
-                    <input
-                        type="text"
-                        placeholder="Listan nimi"
-                        maxLength={50}
-                        value={listName}
-                        onChange={(e) => setListName(e.target.value)}
-                    />
-
-                    <textarea
-                        placeholder="Kuvaus (valinnainen)"
-                        value={listDescription}
-                        onChange={(e) => setListDescription(e.target.value)}
-                    />
-
-                    <button type="submit" className="group-action">
-                        Luo lista
-                    </button>
-                </form>
-            )}
-
             {actionError && <p role="alert">{actionError}</p>}
 
             {/* tyhjä lista = ryhmällä ei ole vielä listoja */}
@@ -125,7 +100,7 @@ function GroupLists({ groupId, isMember, isAdmin }) {
 
                         return (
                             <li key={list.listid} className="group-panel group-movie-list">
-                                <Icon name="film" size={30} />
+                                <GroupListPoster movieId={list.covermovieid} />
 
                                 <div>
                                     <h3>
@@ -161,6 +136,31 @@ function GroupLists({ groupId, isMember, isAdmin }) {
                         )
                     })}
                 </ul>
+            )}
+
+            {/* vain jäsenet voivat luoda ryhmälle listoja */}
+            {isMember && (
+                <form className="group-panel group-list-form" onSubmit={handleCreateList}>
+                    <h3>Luo uusi ryhmän lista</h3>
+
+                    <input
+                        type="text"
+                        placeholder="Listan nimi"
+                        maxLength={50}
+                        value={listName}
+                        onChange={(e) => setListName(e.target.value)}
+                    />
+
+                    <textarea
+                        placeholder="Kuvaus (valinnainen)"
+                        value={listDescription}
+                        onChange={(e) => setListDescription(e.target.value)}
+                    />
+
+                    <button type="submit" className="group-action">
+                        Luo lista
+                    </button>
+                </form>
             )}
         </>
     )

@@ -1,14 +1,12 @@
 import { Link } from 'react-router-dom'
-import Icon from '../../components/Icon/Icon'
+import GroupBanner from '../GroupBanner/GroupBanner'
 
 // group sisältää sivulta propsina saadun yksittäisen ryhmän tiedot
 function GroupCard({ group }) {
     return (
         <Link to={`/groups/${group.groupid}`} className="group-card">
-            {/* yhteinen icon ja CSS muotoilu */}
-            <div className="group-card-cover" aria-hidden="true">
-                <Icon name="film" size={72} />
-            </div>
+            {/* sama banner näkyy ryhmäselauksessa ja omissa ryhmissä */}
+            <GroupBanner bannerPath={group.bannerpath} />
 
             <div className="group-card-body">
                 <span className="group-avatar" aria-hidden="true">

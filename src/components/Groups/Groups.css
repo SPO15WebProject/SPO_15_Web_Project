@@ -88,10 +88,12 @@
     border-radius: var(--radius-large);
 }
 
-.group-card {
+.group-page .group-card {
     display: flex;
     flex-direction: column;
     height: 100%;
+    padding: 0;
+    margin: 0;
     overflow: hidden;
 }
 
@@ -114,16 +116,28 @@
     margin-top: auto;
 }
 
+/* kuvan tila varataan ennen latautumista, jotta sisältö ei pompi */
 .group-card-cover {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    height: 5rem;
-    padding: 1rem;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 100%;
+    height: 9rem;
+    padding: 0;
+    overflow: hidden;
     background: var(--surface-hover-color);
 }
 
+.group-card-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .group-cover {
+    height: clamp(10rem, 22vw, 17rem);
     border-radius: var(--radius-large);
 }
 
@@ -170,8 +184,23 @@
     gap: 0.75rem;
 }
 
-.group-movie-list > svg {
+.group-list-poster {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
+    width: 70px;
+    height: 105px;
+    overflow: hidden;
+    border-radius: var(--radius-small);
+    background-color: var(--surface-hover-color);
+}
+
+.group-list-poster img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .group-members small {
@@ -220,16 +249,6 @@
     outline-offset: 3px;
 }
 
-.group-members .group-member-link {
-    color: var(--text-color);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.group-members .group-member-link:hover {
-    color: var(--accent-color);
-}
-
 .group-members .group-member-role {
     color: var(--accent-color);
     font-weight: 600;
@@ -255,9 +274,19 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    margin-bottom: 1rem;
+    margin-top: 1rem;
 }
 
 .group-list-status {
     min-height: 1.5em;
+}
+
+.group-members .group-member-link {
+    color: var(--text-color);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.group-members .group-member-link:hover {
+    color: var(--accent-color);
 }

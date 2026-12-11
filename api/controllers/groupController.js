@@ -10,8 +10,10 @@ import {
     deleteGroupById,
     findAllGroups,
     findGroupMembers,
-    findGroupsByUserId
+    findGroupsByUserId,
+    updateGroupBannerById
 } from "../models/groupModel.js";
+import { tmdb } from '../services/tmdbConnection.js';
 
 // POST /CreateGroup — lomakkeelta saadaan nimi, kuvaus ja ryhmän tyyppi.
 export const createGroup = async (req, res) => {
@@ -267,4 +269,66 @@ export const getGroupsByUser = async (req, res) => {
 
     }
 
+};
+
+// PATCH /UpdateGroupBanner/:groupId — body: { movieId }
+export const updateGroupBanner = async (req, res) => {
+    const groupId = Number(req.params.groupId);
+    const movieId = req.body?.movieId;
+
+    // käyttäjä tunnistetaan kirjautumistiedoista, ei pyynnön sisällöstä
+    const requesterId = req.user.userid;
+
+    if (!Number.isInteger(groupId) || groupId <= 0 ||
+        !Number.isInteger(movieId) || movieId <= 0) {
+        return res.status(400).json({
+            error: 'groupId and movieId must be positive integers'
+        });
+    }
+
+    try {
+        const group = await findGroupById(groupId);
+        if (!group) {
+            return res.status(404).json({ error: 'Group not found' });
+        }
+
+        // vain tämän ryhmän ylläpitäjä saa vaihtaa kansikuvan
+        const requester = await findMember(groupId, requesterId);
+        if (requester?.isadmin !== true) {
+            return res.status(403).json({
+                error: 'Only group admins can change the banner'
+            });
+        }
+
+        // haetaan kuvan polku suoraan TMDB:stä valitun elokuvan perusteella
+        const { data } = await tmdb().get(`/movie/${movieId}`, {
+            params: { language: 'fi-FI' }
+        });
+
+        if (!data.backdrop_path) {
+            return res.status(400).json({
+                error: 'This movie has no backdrop image'
+            });
+        }
+
+        const updatedGroup = await updateGroupBannerById(
+            groupId,
+            movieId,
+            data.backdrop_path
+        );
+
+        // jos ryhmä on voitu poistaa hakemisen ja tallentamisen välissä
+        if (!updatedGroup) {
+            return res.status(404).json({ error: 'Group not found' });
+        }
+
+        res.status(200).json(updatedGroup);
+    } catch (error) {
+        if (error.response?.status === 404) {
+            return res.status(404).json({ error: 'Movie not found' });
+        }
+
+        console.error('Error updating group banner:', error.message);
+        res.status(500).json({ error: 'Failed to update group banner' });
+    }
 };
