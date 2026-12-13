@@ -1,85 +1,86 @@
 import { useState } from 'react'
-import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import './LoginPage.css'
 
-
 function LoginPage() {
 
-    const [email, setEmail] = useState('')
-    const [password, setPassword] = useState('')
-    const [message, setMessage] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [message, setMessage] = useState('')
 
-    const navigate = useNavigate()
-    const { login } = useAuth()
+  const navigate = useNavigate()
+  const { login } = useAuth()
 
-    const handleSubmit = async (e) => {
-        e.preventDefault()
+  const handleSubmit = async (e) => {
+    e.preventDefault()
 
-        try {
-            const response = await axios.post(
-                '/api/db/Login',
-                {
-                    email,
-                    password
-                },
-                {
-                    withCredentials:true //Sallitaan backendin asettaa JWT-cookie kirjautumisen yhetydessä.
-                }
-            )
+    try {
+      const response = await fetch('/api/db/Login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        credentials: 'include', // Sallitaan JWT-cookien vastaanottaminen ja lähettäminen
+        body: JSON.stringify({ email, password })
+      })
 
-            // Tallennetaan käyttäjä contextiin (ei enää localStorageen)
-            login(response.data)
+      const data = await response.json()
 
-            navigate('/')
-        } catch (error) {
-            console.log(error)
+      if (!response.ok) {
+        throw new Error(data.error || 'Kirjautuminen epäonnistui.')
+      }
 
-            setMessage(
-                error.response?.data?.error ||
-                'Kirjautuminen epäonnistui.'
-            )
-        }
+      login(data)
+
+      navigate('/')
+
+    } catch (error) {
+      console.log(error)
+
+      setMessage(
+        error.message || 'Kirjautuminen epäonnistui.'
+      )
     }
+  }
 
-   return (
-  <div className="auth-page">
-    <div className="auth-card">
+  return (
+    <div className="auth-page">
+      <div className="auth-card">
 
-      <h1>Kirjaudu sisään</h1>
+        <h1>Kirjaudu sisään</h1>
 
-      <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit}>
 
-        <label>Sähköposti</label>
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+          <label>Sähköposti</label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
 
-        <label>Salasana</label>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+          <label>Salasana</label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
 
-        <button type="submit">
-          Kirjaudu sisään
-        </button>
+          <button type="submit">
+            Kirjaudu sisään
+          </button>
 
-      </form>
+        </form>
 
-      {message && (
-        <p className="message">
-          {message}
-        </p>
-      )}
+        {message && (
+          <p className="message">
+            {message}
+          </p>
+        )}
 
+      </div>
     </div>
-  </div>
-)
+  )
 }
 
 export default LoginPage

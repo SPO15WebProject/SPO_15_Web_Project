@@ -1,118 +1,134 @@
 import { useState } from 'react'
-import axios from "axios";
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext';
-import "./AccountPage.css";
+import { useAuth } from '../../context/AuthContext'
+import './AccountPage.css'
 
 function AccountPage() {
   const { user, loading, updateUser, logout } = useAuth()
   const navigate = useNavigate()
 
-  const [nickname, setNickname] = useState("")
-  const [message, setMessage] = useState("")
-  const [email, setEmail] = useState("")
-  const [currentPassword, setCurrentPassword] = useState("")
-  const [newPassword, setNewPassword] = useState("")
+  const [nickname, setNickname] = useState('')
+  const [message, setMessage] = useState('')
+  const [email, setEmail] = useState('')
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
 
   const updateNickname = async () => {
     try {
-      const response = await axios.put(
-        `/api/db/UpdateNickname/${user.userid}`,
-        {
-          nickname
-        }
-      );
+      const response = await fetch(`/api/db/UpdateNickname/${user.userid}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        credentials: 'include',
+        body: JSON.stringify({ nickname })
+      })
 
-      updateUser({ nickname: response.data.nickname });
+      const data = await response.json()
 
-      setMessage("Nimimerkki päivitetty!");
+      if (!response.ok) {
+        throw new Error(data.error || 'Nimimerkin päivitys epäonnistui.')
+      }
+
+      updateUser({ nickname: data.nickname })
+      setMessage('Nimimerkki päivitetty!')
 
     } catch (error) {
-      setMessage(
-        error.response?.data?.error ||
-        "Nimimerkin päivitys epäonnistui."
-      );
+      setMessage(error.message || 'Nimimerkin päivitys epäonnistui.')
     }
-  };
+  }
 
   const updateEmail = async () => {
     try {
-      const response = await axios.put(
-        `/api/db/UpdateEmail/${user.userid}`,
-        {
+      const response = await fetch(`/api/db/UpdateEmail/${user.userid}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        credentials: 'include',
+        body: JSON.stringify({
           email,
-          password: prompt("Anna nykyinen salasanasi")
-        }
-      );
+          password: prompt('Anna nykyinen salasanasi')
+        })
+      })
 
-      updateUser({ email: response.data.email });
+      const data = await response.json()
 
-      setMessage("Sähköposti päivitetty!");
+      if (!response.ok) {
+        throw new Error(data.error || 'Sähköpostin päivitys epäonnistui.')
+      }
+
+      updateUser({ email: data.email })
+      setMessage('Sähköposti päivitetty!')
 
     } catch (error) {
-      setMessage(
-        error.response?.data?.error ||
-        "Sähköpostin päivitys epäonnistui."
-      );
+      setMessage(error.message || 'Sähköpostin päivitys epäonnistui.')
     }
-  };
+  }
 
   const updatePassword = async () => {
     try {
-      await axios.put(
-        `/api/db/UpdatePassword/${user.userid}`,
-        {
+      const response = await fetch(`/api/db/UpdatePassword/${user.userid}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        credentials: 'include',
+        body: JSON.stringify({
           password: currentPassword,
           newPassword
-        }
-      )
+        })
+      })
 
-      setMessage("Salasana päivitetty!")
+      const data = await response.json()
 
-      setCurrentPassword("")
-      setNewPassword("")
+      if (!response.ok) {
+        throw new Error(data.error || 'Salasanan vaihto epäonnistui.')
+      }
+
+      setMessage('Salasana päivitetty!')
+      setCurrentPassword('')
+      setNewPassword('')
 
     } catch (error) {
-      setMessage(
-        error.response?.data?.error ||
-        "Salasanan vaihto epäonnistui."
-      )
+      setMessage(error.message || 'Salasanan vaihto epäonnistui.')
     }
   }
 
   const deleteAccount = async () => {
     const password = prompt(
-      "Anna salasanasi tilin poistamista varten."
+      'Anna salasanasi tilin poistamista varten.'
     )
 
     if (!password) return
 
     const confirmDelete = window.confirm(
-      "Haluatko varmasti poistaa käyttäjätilisi?"
+      'Haluatko varmasti poistaa käyttäjätilisi?'
     )
 
     if (!confirmDelete) return
 
     try {
-      await axios.delete(
-        `/api/db/DeleteUser/${user.userid}`,
-        {
-          data: {
-            password
-          }
-        }
-      )
+      const response = await fetch(`/api/db/DeleteUser/${user.userid}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        credentials: 'include',
+        body: JSON.stringify({ password })
+      })
+
+      if (!response.ok) {
+        const data = await response.json()
+        throw new Error(data.error || 'Tilin poistaminen epäonnistui.')
+      }
 
       await logout()
-
-      navigate("/")
+      navigate('/')
 
     } catch (error) {
-      setMessage(
-        error.response?.data?.error ||
-        "Tilin poistaminen epäonnistui."
-      )
+      setMessage(error.message || 'Tilin poistaminen epäonnistui.')
     }
   }
 
@@ -181,7 +197,7 @@ function AccountPage() {
 
           <input
             className="account-input"
-            type={showPassword ? "text" : "password"}
+            type={showPassword ? 'text' : 'password'}
             placeholder="Nykyinen salasana"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
@@ -189,7 +205,7 @@ function AccountPage() {
 
           <input
             className="account-input"
-            type={showPassword ? "text" : "password"}
+            type={showPassword ? 'text' : 'password'}
             placeholder="Uusi salasana"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
@@ -210,7 +226,6 @@ function AccountPage() {
           >
             Vaihda salasana
           </button>
-
         </section>
 
         <section className="account-section danger-section">
@@ -232,7 +247,7 @@ function AccountPage() {
 
       </div>
     </div>
-  );
+  )
 }
 
-export default AccountPage;
+export default AccountPage
