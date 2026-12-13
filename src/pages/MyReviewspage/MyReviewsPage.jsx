@@ -215,32 +215,48 @@ function MyReviewsPage() {
                   className="my-review-item"
                 >
                   <div className="review-movie-info">
+
                     {movies[movieId]?.poster_path && (
-                      <img
-                        src={`https://image.tmdb.org/t/p/w154${movies[movieId].poster_path}`}
-                        alt={movies[movieId]?.title}
-                        className="review-poster"
-                      />
+                      <Link
+                        to={`/movies/${movieId}`}
+                        className="review-poster-link"
+                      >
+                        <img
+                          src={`https://image.tmdb.org/t/p/w154${movies[movieId].poster_path}`}
+                          alt={movies[movieId]?.title}
+                          className="review-poster"
+                          loading="lazy"
+                        />
+                      </Link>
                     )}
 
                     <div className="review-movie-meta">
-                      <h3>
-                        <Link to={`/movies/${movieId}`}>
-                          {movies[movieId]?.title ||
-                            `Elokuva ${movieId}`}
-                        </Link>
-                      </h3>
+
+                      <div className="my-review-header">
+                        <h3>
+                          <Link to={`/movies/${movieId}`}>
+                            {movies[movieId]?.title || `Elokuva ${movieId}`}
+                          </Link>
+                        </h3>
+
+                        <strong className="my-review-stars">
+                          {review.stars}/10
+                        </strong>
+                      </div>
 
                       {dateText && (
                         <span className="my-review-date">
                           {dateText}
                         </span>
                       )}
-                    </div>
 
-                    <span className="my-review-stars">
-                      {review.stars} / 10
-                    </span>
+                      {editingReviewId !== review.id && (
+                        <p className="my-review-text">
+                          {review.text || "Ei arvostelutekstiä."}
+                        </p>
+                      )}
+
+                    </div>
                   </div>
 
                   {editingReviewId === review.id ? (
@@ -286,11 +302,6 @@ function MyReviewsPage() {
                     </>
                   ) : (
                     <>
-                      <p className="my-review-text">
-                        {review.text ||
-                          "Ei arvostelutekstiä."}
-                      </p>
-
                       <div className="review-action-buttons">
                         <button
                           className="edit-review-btn"
