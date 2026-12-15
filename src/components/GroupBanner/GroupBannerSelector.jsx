@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import axios from 'axios'
 import GroupBannerSearch from './GroupBannerSearch'
 import './GroupBannerSelector.css'
@@ -7,6 +7,26 @@ function GroupBannerSelector({ groupId, onSaved }) {
     const [isSaving, setIsSaving] = useState(false)
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
+    const pickerRef = useRef(null)
+
+    // suljetaan kansikuvan haku kun klikataan valikon ulkopuolelle
+
+    useEffect(() => {
+        function handleClickOutside(event) {
+            const picker = pickerRef.current
+
+            if (picker?.open && !picker.contains(event.target)) {
+                picker.open = false
+            }
+        }
+
+        document.addEventListener('click', handleClickOutside, true)
+
+        // poistetaan kuuntelija kun komponentti poistuu
+        return () => {
+            document.removeEventListener('click', handleClickOutside, true)
+        }
+    }, [])
 
     async function handleSelect(movie) {
         if (isSaving) return
@@ -39,7 +59,7 @@ function GroupBannerSelector({ groupId, onSaved }) {
 
     return (
         // details avaa ja sulkee valikon 
-        <details className="group-banner-picker">
+        <details ref={pickerRef} className="group-banner-picker">
             <summary className="group-action">Vaihda kansikuva</summary>
 
             <div className="group-banner-panel">

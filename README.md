@@ -6,8 +6,8 @@ Tavoitteena on luoda elokuvaharrastajille helppokäyttöinen palvelu, jossa elok
 Palvelu tukee ihmisten yhteistä elokuvaharrastusta ja toimii tietokoneen sekä mobiililaitteiden selaimessa.
 
 ## Scrum-tiimi ja työskentelytavat
-- Product Owner: [nimi]
-- Scrum Master: [nimi]
+- Product Owner: [Ryhmä 15]
+- Scrum Master: [Neea, Elias, Alex, Joonas]
 - Kehittäjät: [Neea, Elias, Alex, Joonas]
 - Sprintin pituus: [1 viikko]
 
@@ -17,4 +17,4 @@ Palvelu tukee ihmisten yhteistä elokuvaharrastusta ja toimii tietokoneen sekä 
 - [Definition of Done] WIP
 
 ## Työn seuranta
-- [Scrum] (https://github.com/orgs/SPO15WebProject/projects/7)
+- [Scrum](https://github.com/orgs/SPO15WebProject/projects/7)

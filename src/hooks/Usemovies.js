@@ -28,7 +28,6 @@ export default function useMovies(endpoint) {
         const response = await axios.get(endpoint, {
           signal: controller.signal,
         })
-        console.log(response.data)
         setMovies(response.data)
       } catch (err) {
         if (axios.isCancel(err)) return /*axios cancel ei oikea error*/

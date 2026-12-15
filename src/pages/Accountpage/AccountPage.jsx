@@ -11,6 +11,8 @@ function AccountPage() {
   const [message, setMessage] = useState('')
   const [email, setEmail] = useState('')
   const [currentPassword, setCurrentPassword] = useState('')
+  const [emailPassword, setEmailPassword] = useState('')
+  const [deletePassword, setDeletePassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
 
@@ -49,7 +51,7 @@ function AccountPage() {
         credentials: 'include',
         body: JSON.stringify({
           email,
-          password: prompt('Anna nykyinen salasanasi')
+          password: emailPassword
         })
       })
 
@@ -59,6 +61,7 @@ function AccountPage() {
         throw new Error(data.error || 'Sähköpostin päivitys epäonnistui.')
       }
 
+      setEmailPassword('')
       updateUser({ email: data.email })
       setMessage('Sähköposti päivitetty!')
 
@@ -97,11 +100,6 @@ function AccountPage() {
   }
 
   const deleteAccount = async () => {
-    const password = prompt(
-      'Anna salasanasi tilin poistamista varten.'
-    )
-
-    if (!password) return
 
     const confirmDelete = window.confirm(
       'Haluatko varmasti poistaa käyttäjätilisi?'
@@ -116,7 +114,7 @@ function AccountPage() {
           'Content-Type': 'application/json'
         },
         credentials: 'include',
-        body: JSON.stringify({ password })
+        body: JSON.stringify({ password: deletePassword })
       })
 
       if (!response.ok) {
@@ -188,9 +186,20 @@ function AccountPage() {
             onChange={(e) => setEmail(e.target.value)}
           />
 
+          <label htmlFor="email-password">Vahvista sähköpostin vaihto nykyisellä salasanalla</label>
+          <input
+            id="email-password"
+            className="account-input"
+            type="password"
+            autoComplete="current-password"
+            value={emailPassword}
+            onChange={(e) => setEmailPassword(e.target.value)}
+          />
+
           <button
             className="account-btn"
             onClick={updateEmail}
+            disabled={!email.trim() || !emailPassword}
           >
             Vaihda sähköposti
           </button>
@@ -229,11 +238,22 @@ function AccountPage() {
         </section>
 
         <section className="account-section danger-section">
-          <h2></h2>
+          <h2>Tilin poistaminen</h2>
+
+          <label htmlFor="delete-password">Vahvista tilin poisto nykyisellä salasanalla</label>
+          <input
+            id="delete-password"
+            className="account-input"
+            type="password"
+            autoComplete="current-password"
+            value={deletePassword}
+            onChange={(e) => setDeletePassword(e.target.value)}
+          />
 
           <button
             className="delete-btn"
             onClick={deleteAccount}
+            disabled={!deletePassword}
           >
             Poista käyttäjätili
           </button>

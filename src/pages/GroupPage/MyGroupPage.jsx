@@ -19,22 +19,8 @@ function MyGroupsPage() {
     }, [])
 
     useBrowseScroll(!loading && !error)
-
-    if (error) {
-        return (
-            <p role="alert">
-                Omien ryhmien hakeminen epäonnistui.{' '}
-                <Link to="/login">Kirjaudu sisään</Link>
-            </p>
-        )
-    }
-
-    if (loading) {
-        return <p role="status">Ladataan ryhmiä...</p>
-    }
-
     return (
-        <section className="group-page">
+        <section className="group-page group-directory">
             <button
                 type="button"
                 className="movie-back-button"
@@ -57,7 +43,14 @@ function MyGroupsPage() {
                 </div>
             </header>
 
-            {groups.length === 0 ? (
+            {loading ? (
+                <p role="status">Ladataan ryhmiä...</p>
+            ) : error ? (
+                <p role="alert">
+                    Omien ryhmien hakeminen epäonnistui.{' '}
+                    <Link to="/login">Kirjaudu sisään</Link>
+                </p>
+            ) : groups.length === 0 ? (
                 <p>Et kuulu vielä ryhmään.</p>
             ) : (
                 <ul className="group-list">
