@@ -95,14 +95,20 @@ export const deleteGroupById = async (groupId) => {
     return result.rows[0] ?? null;
 };
 
-export const findAllGroups = async () => {
+export const findAllGroups = async (userId = null) => {
+    // jos käyttäjätunnus annetaan, haetaan vain käyttäjän omat ryhmät
     const result = await pool.query(
         `SELECT g.groupId, g.groupName, g.groupDescription, g.inviteOnly, g.bannerMovieId, g.bannerPath,
                 COUNT(gm.userId)::int AS memberCount
          FROM Groups g
          LEFT JOIN Group_members gm ON gm.groupId = g.groupId
+         WHERE $1::int IS NULL OR EXISTS (
+             SELECT 1 FROM Group_members
+             WHERE groupId = g.groupId AND userId = $1
+         )
          GROUP BY g.groupId
-         ORDER BY g.groupId`
+         ORDER BY g.groupId`,
+        [userId]
     );
     return result.rows;
 };
