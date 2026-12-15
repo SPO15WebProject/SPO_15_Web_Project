@@ -153,3 +153,54 @@ export const updateGroupBannerById = async (groupId, movieId, bannerPath) => {
     return result.rows[0] ?? null;
 };
 
+// tallennetaan liittymispyyntö ja estetään päällekkäiset pyynnöt
+export const insertGroupRequest = async (groupId, userId) => {
+    const result = await pool.query(
+        `INSERT INTO Group_requests (groupId, userId)
+         VALUES ($1, $2)
+         ON CONFLICT (groupId, userId) DO NOTHING
+         RETURNING groupId, userId`,
+        [groupId, userId]
+    );
+    return result.rows[0] ?? null;
+};
+
+// haetaan ryhmän liittymispyynnöt ja käyttäjien nimimerkit
+export const findGroupRequests = async (groupId) => {
+    const result = await pool.query(
+        `SELECT u.userId, u.nickname
+         FROM Group_requests gr
+         JOIN Users u ON u.userId = gr.userId
+         WHERE gr.groupId = $1
+         ORDER BY u.nickname`,
+        [groupId]
+    );
+    return result.rows;
+};
+
+// poistetaan hylätty liittymispyyntö
+export const deleteGroupRequest = async (groupId, userId) => {
+    const result = await pool.query(
+        `DELETE FROM Group_requests
+         WHERE groupId = $1 AND userId = $2
+         RETURNING groupId, userId`,
+        [groupId, userId]
+    );
+    return result.rows[0] ?? null;
+};
+
+// hyväksytään liittymispyyntö ja lisätään käyttäjä jäseneksi
+export const acceptGroupRequest = async (groupId, userId) => {
+    const result = await pool.query(
+        `WITH accepted AS (
+            DELETE FROM Group_requests
+            WHERE groupId = $1 AND userId = $2
+            RETURNING groupId, userId
+         )
+         INSERT INTO Group_members (groupId, userId, isAdmin)
+         SELECT groupId, userId, FALSE FROM accepted
+         RETURNING groupId, userId, isAdmin`,
+        [groupId, userId]
+    );
+    return result.rows[0] ?? null;
+};

@@ -11,7 +11,11 @@ import {
     findAllGroups,
     findGroupMembers,
     findGroupsByUserId,
-    updateGroupBannerById
+    updateGroupBannerById,
+    insertGroupRequest,
+    findGroupRequests,
+    deleteGroupRequest,
+    acceptGroupRequest
 } from "../models/groupModel.js";
 import { tmdb } from '../services/tmdbConnection.js';
 
@@ -325,5 +329,122 @@ export const updateGroupBanner = async (req, res) => {
 
         console.error('Error updating group banner:', error.message);
         res.status(500).json({ error: 'Failed to update group banner' });
+    }
+};
+
+// tarkistetaan että tunniste mahtuu tietokannan integer-kenttään
+function isValidId(id) {
+    return Number.isInteger(id) && id > 0 && id <= 2147483647; // max integer arvo
+}
+
+// lähetetään liittymispyyntö omalla käyttäjätunnuksella
+export const createGroupRequest = async (req, res) => {
+    const groupId = Number(req.params.groupId);
+    const userId = req.user.userid;
+
+    if (!isValidId(groupId)) {
+        return res.status(400).json({ error: 'Invalid groupId' });
+    }
+
+    try {
+        const group = await findGroupById(groupId);
+
+        if (!group) {
+            return res.status(404).json({ error: 'Group not found' });
+        }
+
+        // avoimeen ryhmään voi liittyä suoraan
+        if (!group.inviteonly) {
+            return res.status(400).json({
+                error: 'Open groups can be joined directly'
+            });
+        }
+
+        // tarkistetaan onko käyttäjä jo jäsen
+        if (await findMember(groupId, userId)) {
+            return res.status(409).json({ error: 'Already a member' });
+        }
+
+        const created = await insertGroupRequest(groupId, userId);
+
+        return res.status(created ? 201 : 200).json({ pending: true });
+    } catch (error) {
+        if (error.code === '23503') {
+            return res.status(404).json({ error: 'Group or user not found' });
+        }
+
+        console.error('Error creating group request:', error);
+        return res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+// ylläpitäjälle näytetään pyynnöt ja muille vain oma tilanne
+export const getGroupRequests = async (req, res) => {
+    const groupId = Number(req.params.groupId);
+    const userId = req.user.userid;
+
+    if (!isValidId(groupId)) {
+        return res.status(400).json({ error: 'Invalid groupId' });
+    }
+
+    try {
+        const member = await findMember(groupId, userId);
+        const requests = await findGroupRequests(groupId);
+
+        if (member?.isadmin === true) {
+            return res.json({ requests });
+        }
+
+        // tarkistetaan onko käyttäjä jo lähettänyt pyynnön
+        const pending = requests.some(row =>
+            String(row.userid) === String(userId)
+        );
+
+        return res.json({ pending });
+    } catch (error) {
+        console.error('Error fetching group requests:', error);
+        return res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+// vain ryhmän ylläpitäjä voi hyväksyä tai hylätä pyynnön
+export const reviewGroupRequest = async (req, res) => {
+    const groupId = Number(req.params.groupId);
+    const { userId, accept } = req.body ?? {};
+
+    if (!isValidId(groupId) || !isValidId(userId) ||
+        typeof accept !== 'boolean') {
+        return res.status(400).json({
+            error: 'Invalid groupId, userId or accept'
+        });
+    }
+
+    try {
+        // tarkistetaan kirjautuneen käyttäjän ylläpito-oikeudet
+        const admin = await findMember(groupId, req.user.userid);
+
+        if (admin?.isadmin !== true) {
+            return res.status(403).json({
+                error: 'Only group admins can review requests'
+            });
+        }
+
+        // hyväksytään tai poistetaan pyyntö valinnan perusteella
+        const result = accept
+            ? await acceptGroupRequest(groupId, userId)
+            : await deleteGroupRequest(groupId, userId);
+
+        if (!result) {
+            return res.status(404).json({ error: 'Request not found' });
+        }
+
+        return res.json({ accepted: accept });
+    } catch (error) {
+        if (error.code === '23505') {
+            return res.status(409).json({ error: 'Already a member' });
+        }
+
+        console.error('Error reviewing group request:', error);
+        return res.status(500).json({ error: 'Internal server error' });
     }
 };

@@ -1,6 +1,6 @@
 import GroupBanner from '../GroupBanner/GroupBanner'
 import LeaveGroupButton from './LeaveGroupButton'
-import JoinGroupButton from './JoinGroupButton'
+import JoinGroupButton, { RequestJoinButton } from './JoinGroupButton'
 import GroupBannerSelector from '../GroupBanner/GroupBannerSelector'
 
 // group ja isMember saadaan sivulta propseina
@@ -54,11 +54,19 @@ function GroupHeader({ group, isMember, isAdmin, userId, authLoading, onJoin, on
                     </div>
                 )}
 
-                {/* liittyminen näytetään kirjautuneelle käyttäjälle avoimessa ryhmässä */}
-                {!authLoading && userId && !isMember && !group.inviteonly && (
+                {/* suljettuun ryhmään lähetetään pyyntö ja avoimeen liitytään suoraan */}
+                {!authLoading && userId && !isMember && (
                     <div className="group-member-actions">
-                        <JoinGroupButton group={group} onJoin={onJoin} />
-                    </div>
+                        {group.inviteonly ? (
+                            <RequestJoinButton
+                                key={`${group.groupid}-${userId}`}
+                                groupId={group.groupid}
+                                onJoin={onJoin}
+                            />
+                        ) : (
+                            <JoinGroupButton group={group} onJoin={onJoin} />
+                        )}
+                     </div>
                 )}
             </header>
         </>

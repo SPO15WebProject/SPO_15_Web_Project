@@ -22,7 +22,10 @@ import {
     getAllGroups,
     getMyGroups,
     getGroupsByUser,
-    updateGroupBanner
+    updateGroupBanner,
+    createGroupRequest,
+    getGroupRequests,
+    reviewGroupRequest
 } from "../controllers/groupController.js";
 import {
     createGroupMessage,
@@ -79,6 +82,9 @@ router.get('/GetGroupById/:groupId', getGroupById)
 router.get('/GetAllGroups', getAllGroups)
 router.get('/GetMyGroups', authMiddleware, getMyGroups)
 router.get('/GetGroupsByUser/:userId', authMiddleware, getGroupsByUser)
+router.post('/CreateGroupRequest/:groupId', authMiddleware, createGroupRequest)
+router.get('/GetGroupRequests/:groupId', authMiddleware, getGroupRequests)
+router.patch('/ReviewGroupRequest/:groupId', authMiddleware, reviewGroupRequest)
 
 router.post('/CreateGroupMessage', authMiddleware, createGroupMessage)
 router.get('/GetGroupMessages/:groupId', authMiddleware, getGroupMessages)
