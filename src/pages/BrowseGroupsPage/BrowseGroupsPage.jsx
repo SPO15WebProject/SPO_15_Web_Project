@@ -8,7 +8,14 @@ function BrowseGroupsPage() {
 
     // tarkistetaan että kyseessä on kirjautunut käyttäjä
     if (loading) {
-        return <p role="status">Tarkistetaan kirjautumistietoja...</p>
+        return (
+            <section className="group-page group-directory">
+                <header className="group-page-header">
+                    <h1>Selaa ryhmiä</h1>
+                </header>
+                <p role="status">Tarkistetaan kirjautumistietoja...</p>
+            </section>
+        )
     }
 
     if (!user) {

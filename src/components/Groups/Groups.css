@@ -227,6 +227,9 @@
 
 /* mobiilissa sivupaneeli sisällön alle */
 @media (max-width: 800px) {
+    .group-directory {
+        min-block-size: 100svh;
+    }
     .group-layout {
         grid-template-columns: minmax(0, 1fr);
     }

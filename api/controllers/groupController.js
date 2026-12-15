@@ -233,20 +233,15 @@ export const getGroupById = async (req, res) => {
 // GET /GetMyGroups
 export const getMyGroups = async (req, res) => {
     try {
-        const groups = await findAllGroups();
-        const myGroups = [];
+        // käyttäjä tunnistetaan kirjautumistiedoista
+        const userId = req.user?.userid;
 
-        // palauttaa vain kirjautuneen käyttäjän ryhmät
-        for (const group of groups) {
-            const membership = await findMember(
-                group.groupid,
-                req.user.userid
-            );
-
-            if (membership) {
-                myGroups.push(group);
-            }
+        if (!userId) {
+            return res.status(401).json({ error: 'Authentication required' });
         }
+
+        // haetaan käyttäjän ryhmät yhdellä tietokantakyselyllä
+        const myGroups = await findAllGroups(userId);
 
         res.status(200).json(myGroups);
     } catch (error) {
