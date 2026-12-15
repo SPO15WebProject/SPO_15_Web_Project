@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import RemoveMemberButton from './RemoveMemberButton'
 import PromoteMemberButton from './PromoteMemberButton'
+import GroupJoinRequests from './GroupJoinRequests'
 
 // ryhmän tiedot saadaan GroupPage-komponentilta propseina
 function GroupSidebar({ group, isAdmin, userId, onRemove }) {
@@ -15,6 +16,15 @@ function GroupSidebar({ group, isAdmin, userId, onRemove }) {
                 </p>
             </section>
 
+            {/* vain suljetun ryhmän ylläpitäjä näkee liittymispyynnöt */}
+            {isAdmin && group.inviteonly && (
+                <GroupJoinRequests
+                    key={`${group.groupid}-${userId}`}
+                    groupId={group.groupid}
+                    onGroupChange={onRemove}
+                />
+            )}
+            
             <section>
                 {/* jäsenmäärä saadaan jäsenlistan pituudesta */}
                 <h2>Jäsenet ({group.members.length})</h2>
